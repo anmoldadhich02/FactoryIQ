@@ -28,7 +28,8 @@ const baselineLines = (): LineInput[] => lines.map(line => ({ units: line.units,
 const withRates = (rates: number[]) => baselineLines().map((line, index) => ({ ...line, rate: rates[index] }));
 export const presets = {
   Baseline: baselineLines,
-  'Line 2 only': () => withRates([3, 3.5, 4.1, 3.8]),
+  'Line 2 at 3%': () => withRates([3, 3, 4.1, 3.8]),
+  'Line 2 at 3.5%': () => withRates([3, 3.5, 4.1, 3.8]),
   'Four-line plan': () => withRates([2.5, 3.5, 2.8, 2.7]),
 };
 export type Preset = keyof typeof presets | 'Custom';

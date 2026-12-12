@@ -116,7 +116,10 @@ try {
   await capture('02-product-comparison');
 
   await click('nav a', 'Simulate');
-  await click('button', 'Line 2 only');
+  await click('button', 'Line 2 at 3%');
+  await has('3.484%');
+  await has('₹20.16 lakh');
+  await click('button', 'Line 2 at 3.5%');
   await has('3.604%');
   await click('button', 'Four-line plan');
   await has('2.868%');
@@ -134,9 +137,11 @@ try {
   await has('SCALE');
   await click('button', 'Uncertain effect');
   await has('RETEST');
+  await click('button', 'Throughput uncertain');
+  await has('The throughput lower confidence bound must exceed 0.98');
   await click('button', 'Throughput loss');
   await has('STOP');
-  await has('The good-units-per-hour loss exceeds');
+  await has('The observed good-units-per-hour loss exceeds');
   await capture('04-pilot-throughput-stop');
   await evaluate("document.querySelector('nav a[href=\"#rollout\"]').focus()");
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });

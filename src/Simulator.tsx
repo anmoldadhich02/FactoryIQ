@@ -4,7 +4,7 @@ import { caseFacts, lines } from './data';
 import { presets, scenario, type Preset } from './calculations';
 import { Choices, Metric, Note, NumberInput, Tag, number, percent, rupees } from './ui';
 
-const choices: Preset[] = ['Baseline', 'Line 2 only', 'Four-line plan', 'Custom'];
+const choices: Preset[] = ['Baseline', 'Line 2 at 3%', 'Line 2 at 3.5%', 'Four-line plan', 'Custom'];
 
 export function Simulator() {
   const [preset, setPreset] = useState<Preset>('Four-line plan');

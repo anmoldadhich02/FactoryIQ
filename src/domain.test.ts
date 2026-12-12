@@ -26,7 +26,11 @@ describe('case reconciliation', () => {
 describe('scenario economics', () => {
   it('reproduces the fixed-volume single-line and four-line projections', () => {
     expect(evaluate(presets.Baseline())?.gross).toBe(0);
-    expect(evaluate(presets['Line 2 only']())?.rate).toBeCloseTo(3.604, 8);
+    expect(evaluate(presets['Line 2 at 3.5%']())?.rate).toBeCloseTo(3.604, 8);
+    const lineAtThree = evaluate(presets['Line 2 at 3%']());
+    expect(lineAtThree?.rate).toBeCloseTo(3.484, 8);
+    expect(lineAtThree?.avoided).toBeCloseTo(1008, 8);
+    expect(lineAtThree?.gross).toBeCloseTo(2016000, 4);
     const fourLines = evaluate();
     expect(fourLines?.rate).toBeCloseTo(2.868, 8);
     expect(fourLines?.avoided).toBeCloseTo(1624, 8);
@@ -73,7 +77,7 @@ describe('cluster pilot', () => {
   });
 
   it('pairs cluster rates and uses a paired t interval on a hand-checkable fixture', () => {
-    const pairs = [2, 4, 6].map(failures => ({ control: { inspected: 100, failures }, treatment: { inspected: 100, failures: 0 } }));
+    const pairs = [2, 4, 6].map(failures => ({ control: { inspected: 100, scheduledMinutes: 50, failures }, treatment: { inspected: 100, scheduledMinutes: 50, failures: 0 } }));
     const result = evaluatePilot({ ...outcomes['Balanced improvement'], pairs });
     expect(result.stats?.effect).toBe(4);
     expect(result.stats?.low).toBeCloseTo(4 - 4.303 * 2 / Math.sqrt(3), 8);
@@ -81,13 +85,33 @@ describe('cluster pilot', () => {
     expect(result.decision).toBe('RETEST');
   });
 
+  it('requires the throughput lower bound to strictly exceed 0.98', () => {
+    const uncertain = evaluatePilot(outcomes['Throughput uncertain']);
+    expect(uncertain.throughput?.estimate).toBeCloseTo(0.99);
+    expect(uncertain.throughput!.low).toBeLessThan(0.98);
+    expect(uncertain.stats!.low).toBeGreaterThan(0);
+    expect(uncertain.decision).toBe('RETEST');
+
+    const fixture = outcomes['Balanced improvement'];
+    const withRatio = (ratio: number) => fixture.pairs.map(pair => ({
+      ...pair,
+      treatment: { ...pair.treatment, scheduledMinutes: (50 - pair.treatment.failures) * pair.control.scheduledMinutes
+        / ((50 - pair.control.failures) * ratio) },
+    }));
+    const equal = evaluatePilot({ ...fixture, pairs: withRatio(0.98) });
+    expect(equal.throughput?.low).toBeCloseTo(0.98, 10);
+    expect(equal.decision).toBe('RETEST');
+    expect(evaluatePilot({ ...fixture, pairs: withRatio(0.981) }).decision).toBe('SCALE');
+  });
+
   it('blocks rollout when batches are incomplete or unequal, or operational checks fail', () => {
     const outcome = outcomes['Balanced improvement'];
     expect(evaluatePilot({ ...outcome, pairs: [] }).decision).toBe('RETEST');
-    const malformed = [...outcome.pairs, { control: { inspected: 50, failures: 1 }, treatment: { inspected: 40, failures: 1 } }];
+    const malformed = [...outcome.pairs, { control: { inspected: 50, scheduledMinutes: 50, failures: 1 }, treatment: { inspected: 40, scheduledMinutes: 50, failures: 1 } }];
     expect(evaluatePilot({ ...outcome, pairs: malformed }).stats).toBeNull();
     expect(evaluatePilot({ ...outcome, guardrailsPassed: false }).decision).toBe('STOP');
     expect(evaluatePilot({ ...outcome, monthlyNet: 0 }).decision).toBe('STOP');
-    expect(evaluatePilot({ ...outcome, throughputChange: Number.NaN }).decision).toBe('RETEST');
+    const missingExposure = outcome.pairs.map(pair => ({ ...pair, treatment: { ...pair.treatment, scheduledMinutes: 0 } }));
+    expect(evaluatePilot({ ...outcome, pairs: missingExposure }).decision).toBe('RETEST');
   });
 });

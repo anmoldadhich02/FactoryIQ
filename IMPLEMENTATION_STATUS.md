@@ -8,3 +8,7 @@
 - **Verified on 12 December** — 11 existing unit tests, the existing packaged ZIP integrity, and the existing Chrome workflow with external requests blocked. The workspace host reports Apple M2 and 8 GiB of memory. Git has no remote and no service listened on port 4173 at inspection. The verified deployment is the shipped local archive.
 
 The final deck was identified by the deck inside the local Ericsson submission ZIP and matching checksums of the copies in Downloads. The review covers six main slides, two appendices, and their speaker notes. No factory unit records, field measurements, or real pilot outcomes were available.
+
+## Milestone 1 · Pilot and financial correctness
+
+Verified on 12 December. The simulator includes both Line 2 targets with their independently checked gross projections. Pilot throughput uses paired scheduled-minute exposures and a strict lower 95% bound above 0.98. An attractive point estimate with a lower bound below the floor returns RETEST, and a loss beyond tolerance returns STOP. Twelve domain tests, the production build, and the updated loopback-only Chrome flow passed.
