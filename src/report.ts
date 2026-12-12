@@ -21,6 +21,7 @@ export function executiveReport(label: string, outcome: PilotOutcome) {
     ['Value per avoided failure / monthly cost', money(outcome.finance.valuePerAvoided) + ' / ' + money(outcome.finance.monthlyCost)],
     ['Projected gross / net per month', rupees(result.gross) + ' / ' + rupees(result.net)],
   ];
+  const gateRows = result.gates.map(gate => '<tr><th scope="row">' + escape(gate.label) + '</th><td>' + escape(gate.status) + '</td></tr>').join('');
   const next = {
     SCALE: 'Prepare replication on a comparable line after the real, approved pilot meets all gates.',
     RETEST: 'Resolve the missing evidence or improve precision before seeking rollout approval.',
@@ -33,6 +34,7 @@ export function executiveReport(label: string, outcome: PilotOutcome) {
 <section><h2>Recommendation</h2><p>Approve the Line 2 diagnosis and reserve an eligible pilot window. Test recipe verification if engineering traces a recurring Complex-product failure to changeover. Product, supplier and machine effects remain unresolved.</p></section>
 <section><h2>Published evidence and allocation scenario</h2><p>${sources.map(source => escape(source.label) + ': ' + number(source.failures) + ' failures').join(' · ')}. The separate four-line scenario projects ${percent(plan.rate, 3)} and ${rupees(plan.gross)} gross monthly at fixed case volumes.</p></section>
 <section><h2>Illustrative pilot · ${escape(label)}</h2><p><strong>${result.decision}</strong> · ${escape(result.reason)}</p><table><caption>Paired results and current inputs</caption><tbody>${items.map(([key, value]) => '<tr><th scope="row">' + escape(key) + '</th><td>' + escape(value) + '</td></tr>').join('')}</tbody></table></section>
+<section><h2>Pilot gate record</h2><table><tbody>${gateRows}</tbody></table></section>
 <section><h2>Uncertainty and rollout readiness</h2><p>${next[result.decision]} This synthetic result cannot authorize factory rollout. Verify pair count, inspection and exposure records, both throughput lower bounds above 0.98, incremental costs and safety. Finance should count recovered production time once.</p></section>
 <footer>Sources: original manufacturing case and final presentation slides 2, 4–6 and Appendix B. Pilot outcomes are illustrative, including user-edited values.</footer></body></html>`;
 }

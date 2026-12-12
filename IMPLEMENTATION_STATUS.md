@@ -54,3 +54,7 @@ Nineteen tests passed. Chrome verified a real download containing the current ST
 Verified on Apple M2 with 8 GiB of memory on 12 December. The production build, 19 domain tests, regenerated model check, and the enhanced Chrome flow passed. Chrome downloaded the executive brief, changed pilot coverage and recovered the preset, exercised both throughput checks, visited all seven mobile layouts and cold-loaded the app three times. The same workflow passed with external requests blocked from an extracted ZIP containing no installed application dependencies. The seven screenshots and decoded fallback walkthrough are in the bundle. The original bundle remains available from the prior Git commit.
 
 The GitHub workflow runs the existing checks, with read-only repository access and no deployment step. Factory approvals, real pilot data and the 17 December presenter rehearsal are still required.
+
+## Portfolio release · evidence-gate milestone
+
+The pilot screen and HTML brief now share individual gate statuses while retaining the verified decision precedence. Twenty tests, the production build, and the offline Chrome regression passed at this milestone.

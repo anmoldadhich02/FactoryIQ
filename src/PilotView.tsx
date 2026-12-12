@@ -19,7 +19,7 @@ export function Pilot() {
   const plan = powerPlan(design);
   const [edited, setEdited] = useState<PilotOutcome | null>(null);
   const outcome = edited ?? outcomes[outcomeName];
-  const { decision, reason, stats, throughput, totalThroughput, coverage, net, gross } = evaluatePilot(outcome);
+  const { decision, reason, stats, throughput, totalThroughput, coverage, net, gross, gates } = evaluatePilot(outcome);
   const tone = { SCALE: 'green', RETEST: 'amber', STOP: 'red' } as const;
   return <>
     <section className="panel">
@@ -62,6 +62,9 @@ export function Pilot() {
           <div><dt>Critical defects and escapes</dt><dd>{outcome.severity}</dd></div>
         </dl>
       </div>
+      <details open className="gate-ledger"><summary>Individual pilot gates</summary>
+        <ul>{gates.map(gate => <li key={gate.label}>{gate.label} <Tag tone={gate.status === 'Pass' ? 'green' : gate.status === 'Fail' ? 'red' : 'amber'}>{gate.status}</Tag></li>)}</ul>
+      </details>
       <PilotInputs key={outcomeName} outcome={outcome} onChange={setEdited} />
       {edited && <button className="secondary pilot-reset" onClick={() => setEdited(null)}>Restore preset values</button>}
       <details><summary>Decision rules and monitoring</summary><p>SCALE requires at least 91 complete equal-size pairs, 100% first-inspection coverage in each batch, a reduction of at least 2 points with a paired 95% interval above zero, positive projected net value and documented checks. Both paired 95% throughput lower bounds must exceed 0.98. Total counts all produced units. Good counts first-inspection passes. Both divide by scheduled time including setup and delays. We back-transform a paired log-ratio interval. Monthly value applies the defect point estimate to illustrative eligible volume and subtracts incremental cost. Factory owners must validate thresholds, coverage and sample requirements before launch.</p></details>

@@ -15,3 +15,10 @@ describe('executive brief', () => {
     expect(report).not.toContain('<script');
   });
 });
+
+it('shares the individual pilot gate evidence with the brief', () => {
+  const report = executiveReport('Illustrative', { ...outcomes['Balanced improvement'], safety: 'pending' });
+  expect(report).toContain('Total throughput 95% lower bound above 0.98</th><td>Pass');
+  expect(report).toContain('Safety</th><td>Unavailable');
+  expect(report).toContain('<strong>RETEST</strong>');
+});

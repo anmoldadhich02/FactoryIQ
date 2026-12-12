@@ -102,10 +102,27 @@ export function evaluatePilot(outcome: PilotOutcome) {
   const projectedGross = stats && validFinance ? stats.effect / 100 * eligibleUnits * valuePerAvoided : Number.NaN;
   const gross = Number.isFinite(projectedGross) ? projectedGross : null;
   const net = gross === null ? null : gross - monthlyCost;
+  const passed = (value: boolean | null) => value === null ? 'Unavailable' : value ? 'Pass' : 'Fail';
+  const reviewed = (value: Check) => passed(value === 'pending' ? null : value === 'pass');
+  // Preserve the strict threshold despite log round-trip noise.
+  const clearsThroughput = (ratio: typeof throughput) => ratio ? ratio.low > throughputFloor + 1e-12 : null;
+  const validNet = net !== null && Number.isFinite(net) ? net : null;
+  const gates = [
+    { label: 'Valid batch data', status: passed(batches.length ? valid : null) },
+    { label: 'Assignment and records', status: reviewed(outcome.records) },
+    { label: 'Complete first-inspection coverage', status: passed(valid ? completeCoverage : null) },
+    { label: 'At least 91 complete equal-size pairs', status: passed(valid && completeCoverage ? Boolean(stats && outcome.pairs.length >= minimumPairs) : null) },
+    { label: 'Defect gain ≥2 points with 95% lower bound above zero', status: passed(stats ? stats.effect >= 2 && stats.low > 0 : null) },
+    { label: 'Total throughput 95% lower bound above 0.98', status: passed(clearsThroughput(totalThroughput)) },
+    { label: 'Good throughput 95% lower bound above 0.98', status: passed(clearsThroughput(throughput)) },
+    { label: 'Positive projected net value', status: passed(validNet === null ? null : validNet > 0) },
+    { label: 'Safety', status: reviewed(outcome.safety) },
+    { label: 'Critical defects and escapes', status: reviewed(outcome.severity) },
+  ];
   const result = (decision: 'SCALE' | 'RETEST' | 'STOP', reason: string) => ({
-    decision, reason, stats, throughput, totalThroughput, coverage, gross,
-    net: net !== null && Number.isFinite(net) ? net : null,
+    decision, reason, stats, throughput, totalThroughput, coverage, gross, net: validNet, gates,
   });
+
   if (outcome.safety === 'fail') return result('STOP', 'A safety breach requires immediate containment.');
   if (outcome.severity === 'fail') return result('STOP', 'A critical defect or escape requires immediate containment.');
   if (!valid) return result('RETEST', 'A batch has missing or invalid production, inspection, failure, or scheduled-minute records.');
@@ -131,8 +148,7 @@ export function evaluatePilot(outcome: PilotOutcome) {
     return result('RETEST', 'The improvement falls short of 2 percentage points or the interval includes no benefit.');
   }
   if (net <= 0) return result('STOP', 'Estimated net value is zero or negative.');
-  // Log transformation and exponentiation can perturb exact equality by a few ulps.
-  if (totalThroughput.low <= throughputFloor + 1e-12 || throughput.low <= throughputFloor + 1e-12) {
+  if (!clearsThroughput(totalThroughput) || !clearsThroughput(throughput)) {
     return result('RETEST', 'The throughput lower confidence bound must exceed 0.98 for both total and good output.');
   }
   return result('SCALE', 'Quality, both throughput bounds, positive net value and evidence checks meet the illustrative protocol.');

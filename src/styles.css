@@ -199,3 +199,6 @@ button:disabled { cursor: default; opacity: .62; }
 @media (min-width: 721px) {
   .sidebar nav a[href="#ml"] { margin-top: 8px; border-top-color: #31485f; }
 }
+
+.gate-ledger ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 5px 14px; list-style: none; margin: 8px 0 12px; padding: 0; }
+.gate-ledger li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding: 4px 0; }
