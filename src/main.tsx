@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { ComponentType } from 'react';
+import type { PlanningSnapshot } from './optimizer';
 import { createRoot } from 'react-dom/client';
 import { Activity, ArrowRight, BrainCircuit, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, Play, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
 import { Simulator } from './Simulator';
@@ -33,8 +33,8 @@ const pages = {
   baseline: { label: 'Baseline', title: 'Production baseline', description: 'Understand the monthly cost of defects and reconcile the published figures.', icon: ChartNoAxesColumnIncreasing, view: Baseline },
   investigate: { label: 'Investigate', title: 'Investigate Line 2', description: 'Prioritize the largest source of failures and examine how product mix can affect the comparison.', icon: ScanLine, view: Investigation },
   recommend: { label: 'Recommend', title: 'Recommended action', description: 'Choose the next reversible step and the evidence needed to justify wider investment.', icon: Signpost, view: Recommendations },
-  simulate: { label: 'Simulate', title: 'Scenario simulator', description: 'Compare intervention targets, projected savings and production volume.', icon: SlidersHorizontal, view: Simulator },
-  pilot: { label: 'Pilot', title: 'Controlled pilot', description: 'Size a batch experiment and apply quality, throughput and financial decision rules.', icon: FlaskConical, view: Pilot },
+  simulate: { label: 'Simulate', title: 'Scenario simulator', description: 'Compare intervention targets, projected savings and production volume.', icon: SlidersHorizontal },
+  pilot: { label: 'Pilot', title: 'Controlled pilot', description: 'Size a batch experiment and apply quality, throughput and financial decision rules.', icon: FlaskConical },
   rollout: { label: 'Rollout', title: 'Rollout and monitoring', description: 'Turn pilot evidence into an operating plan with clear owners and review gates.', icon: ClipboardCheck, view: Rollout },
   ml: { label: 'Model lab', title: 'Explainable model lab', description: 'Explore a synthetic prediction and compare it with the simple operating rule.', icon: BrainCircuit, view: ModelView },
 };
@@ -50,9 +50,21 @@ function currentPage(): Page {
 function App() {
   const [page, setPage] = useState(currentPage);
   const [guided, setGuided] = useState(false);
+  const [pinned, setPinned] = useState<PlanningSnapshot | null>(null);
+  const [resetVersion, setResetVersion] = useState(0);
   const startButton = useRef<HTMLButtonElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
   const step = page === 'ml' ? -1 : guidePages.indexOf(page);
+
+  function resetDemo() {
+    setPinned(null);
+    setGuided(false);
+    setPage('baseline');
+    setResetVersion(version => version + 1);
+    location.hash = 'baseline';
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => pageHeading.current?.focus());
+  }
 
   function startGuide() {
     setGuided(true);
@@ -77,7 +89,7 @@ function App() {
   }, []);
   useEffect(() => { document.title = pages[page].title + ' · FactoryIQ'; }, [page]);
   const active = pages[page];
-  const View: ComponentType = active.view;
+  const View = 'view' in active ? active.view : null;
   return <div className="shell">
     <aside className="sidebar">
       <a className="brand" href="#baseline"><span className="brand-icon"><Factory size={23} /></span><div><strong>FactoryIQ</strong><small>Quality intelligence</small></div></a>
@@ -91,7 +103,7 @@ function App() {
       <header className="topbar">
         <span>Manufacturing quality</span>
         <div className="top-actions">
-          <Tag>Case Study 5</Tag>
+          <Tag>Case Study 5</Tag><button type="button" className="secondary" onClick={resetDemo}>Reset demo</button>
           <button type="button" className="primary" ref={startButton} onClick={startGuide} disabled={guided}>
             <Play size={14} aria-hidden="true" /> {guided ? 'Demo in progress' : 'Start guided demo'}
           </button>
@@ -103,7 +115,7 @@ function App() {
           onPrevious={() => { if (step > 0) location.hash = guidePages[step - 1]; }}
           onNext={() => { if (step < guidePages.length - 1) location.hash = guidePages[step + 1]; }}
           onExit={exitGuide} />}
-        <div className="view-stack"><Suspense fallback={<p role="status">Loading case evidence…</p>}><View /></Suspense></div>
+        <div className="view-stack"><Suspense key={resetVersion} fallback={<p role="status">Loading case evidence…</p>}>{page === 'simulate' ? <Simulator onPin={setPinned} pinned={pinned} /> : page === 'pilot' ? <Pilot pinned={pinned} /> : View && <View />}</Suspense></div>
       </main>
     </div>
   </div>;

@@ -58,3 +58,7 @@ The GitHub workflow runs the existing checks, with read-only repository access a
 ## Portfolio release · evidence-gate milestone
 
 The pilot screen and HTML brief now share individual gate statuses while retaining the verified decision precedence. Twenty tests, the production build, and the offline Chrome regression passed at this milestone.
+
+### Portfolio and brief milestone
+
+The exact optimizer evaluates 16 portfolios and separates nominal qualification from the configurable adverse case. The ₹35/42/52 lakh checks and every default subset were verified against independent failure and cost sums. The combined milestone passed 23 tests, the build, and Chrome checks for budget changes, a real brief download with the pinned portfolio, reset, and layout at 1280×720, 1920×1080 and 390 px. The fallback ZIP has not been replaced at this checkpoint.

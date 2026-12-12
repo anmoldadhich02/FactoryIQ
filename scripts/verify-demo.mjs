@@ -142,6 +142,24 @@ try {
   })()`);
   assert.equal(await evaluate("document.querySelector('button[aria-pressed=true]').textContent"), 'Custom');
 
+  await click('button', 'Compare budgets');
+  await has('Target infeasible under these assumptions');
+  await has('3.240%');
+  const setBudget = value => evaluate(`(() => {
+    const input = document.querySelector('.optimizer-inputs input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(String(value))});
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await setBudget(42);
+  await has('2.998%');
+  await has('3.01294%');
+  await has('99.8661%');
+  await capture('08-portfolio-optimizer');
+  await setBudget(52);
+  await has('2.88424%');
+  await click('button', 'Include in decision brief');
+  await has('Brief snapshot saved');
+  await click('a', 'Pilot and decision brief');
   await click('nav a', 'Pilot');
   await has('9,100');
   await click('button', 'Jump to evaluation');
@@ -171,7 +189,7 @@ try {
   await click('button', 'Download decision brief');
   await until(async () => {
     const report = await readFile(resolve(profile, 'FactoryIQ-executive-decision.html'), 'utf8').catch(() => '');
-    return report.includes('<strong>STOP</strong>') && report.includes('Good output ratio');
+    return report.includes('<strong>STOP</strong>') && report.includes('Good output ratio') && report.includes('Pinned hypothetical portfolio') && report.includes('2.88424%');
   }, 'the actual downloaded executive brief');
   await evaluate("document.querySelector('nav a[href=\"#rollout\"]').focus()");
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -206,6 +224,20 @@ try {
   await has('29.25%');
   await capture('07-explainable-model');
 
+  await click('button', 'Reset demo');
+  await has('Production baseline');
+  await click('nav a', 'Pilot');
+  await has('SCALE');
+  assert.equal(await evaluate("document.body.innerText.includes('pinned hypothetical portfolio')"), false);
+  for (const [width, height] of [[1280, 720], [1920, 1080], [390, 844]]) {
+    await viewport(width, height);
+    await click('nav a', 'Simulate');
+    await has('Scenario simulator');
+    await click('button', 'Compare budgets');
+    await has('3.240%');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'Portfolio view fits at ' + width);
+    await click('button', 'Back to scenario presets');
+  }
   await viewport(390, 844);
   for (const [label, heading] of [
     ['Baseline', 'Production baseline'], ['Investigate', 'Investigate Line 2'],

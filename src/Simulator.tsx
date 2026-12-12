@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import type { PlanningSnapshot } from './optimizer';
 import { ArrowRight } from 'lucide-react';
 import { caseFacts, lines } from './data';
 import { presets, scenario, type Preset } from './calculations';
 import { Choices, Metric, Note, NumberInput, Tag, number, percent, rupees } from './ui';
 
+const BudgetOptimizer = lazy(() => import('./BudgetOptimizer').then(module => ({ default: module.BudgetOptimizer })));
+
 const choices: Preset[] = ['Baseline', 'Line 2 at 3%', 'Line 2 at 3.5%', 'Four-line plan', 'Custom'];
 
-export function Simulator() {
+export function Simulator({ onPin, pinned }: { onPin: (snapshot: PlanningSnapshot) => void; pinned: PlanningSnapshot | null }) {
+  const [compare, setCompare] = useState(false);
   const [preset, setPreset] = useState<Preset>('Four-line plan');
   const [lineInputs, setLineInputs] = useState(presets['Four-line plan']);
   const [costPerFailure, setCostPerFailure] = useState(caseFacts.costPerFailure);
@@ -23,9 +27,13 @@ export function Simulator() {
     setLineInputs(previous => previous.map((line, i) => i === index ? { ...line, [field]: value } : line));
   }
 
+  if (compare) return <>
+    <button type="button" className="secondary view-toggle" onClick={() => setCompare(false)}>Back to scenario presets</button>
+    <Suspense fallback={<p role="status">Loading portfolio comparison…</p>}><BudgetOptimizer onPin={onPin} pinned={pinned} /></Suspense>
+  </>;
   return <>
     <section className="panel">
-      <div className="panel-head"><div><h2>Intervention scenarios</h2><p>Compare against the case line summary of 4.492% at 100,000 units.</p></div><Tag tone="amber">Hypothetical scenario</Tag></div>
+      <div className="panel-head"><div><h2>Intervention scenarios</h2><p>Compare against the case line summary of 4.492% at 100,000 units.</p></div><button type="button" className="primary" onClick={() => setCompare(true)}>Compare budgets</button></div>
       <Choices values={choices} current={preset} onChange={choose} label="Scenario preset" />
       <div className="input-grid">
         {lineInputs.map((line, index) => <fieldset key={lines[index].id}><legend>{lines[index].id}</legend>

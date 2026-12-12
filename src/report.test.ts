@@ -22,3 +22,15 @@ it('shares the individual pilot gate evidence with the brief', () => {
   expect(report).toContain('Safety</th><td>Unavailable');
   expect(report).toContain('<strong>RETEST</strong>');
 });
+
+it('includes a pinned planning estimate separately from the pilot decision', async () => {
+  const { optimize, optimizerDefaults, portfolioResult } = await import('./optimizer');
+  const input = { ...optimizerDefaults, budgetLakh: 42 };
+  const portfolio = optimize(input)!.maximum!;
+  const report = executiveReport('Illustrative', outcomes['Throughput loss'], {
+    input, portfolio, effectiveness: 99, sensitivity: portfolioResult(input, portfolio.indices, 99),
+  });
+  expect(report).toContain('Pinned hypothetical portfolio');
+  expect(report).toContain('3.01294%');
+  expect(report).toContain('<strong>STOP</strong>');
+});

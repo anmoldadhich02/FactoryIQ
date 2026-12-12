@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowRight, Download } from 'lucide-react';
 import { defaultDesign, evaluatePilot, outcomes, powerPlan, type PilotDesign, type PilotOutcome } from './pilot';
 import { downloadExecutiveReport } from './report';
+import type { PlanningSnapshot } from './optimizer';
 import { PilotInputs } from './PilotInputs';
 import { Choices, Metric, Note, NumberInput, Tag, number, percent, rupees } from './ui';
 
@@ -12,7 +13,7 @@ const inputs = [
   ['batchSize', 'Units per batch', undefined], ['icc', 'Within-batch correlation (ICC)', 1],
 ] as const;
 
-export function Pilot() {
+export function Pilot({ pinned = null }: { pinned?: PlanningSnapshot | null }) {
   const results = useRef<HTMLElement>(null);
   const [design, setDesign] = useState<PilotDesign>(defaultDesign);
   const [outcomeName, setOutcomeName] = useState<typeof outcomeNames[number]>(outcomeNames[0]);
@@ -68,8 +69,9 @@ export function Pilot() {
       <PilotInputs key={outcomeName} outcome={outcome} onChange={setEdited} />
       {edited && <button className="secondary pilot-reset" onClick={() => setEdited(null)}>Restore preset values</button>}
       <details><summary>Decision rules and monitoring</summary><p>SCALE requires at least 91 complete equal-size pairs, 100% first-inspection coverage in each batch, a reduction of at least 2 points with a paired 95% interval above zero, positive projected net value and documented checks. Both paired 95% throughput lower bounds must exceed 0.98. Total counts all produced units. Good counts first-inspection passes. Both divide by scheduled time including setup and delays. We back-transform a paired log-ratio interval. Monthly value applies the defect point estimate to illustrative eligible volume and subtracts incremental cost. Factory owners must validate thresholds, coverage and sample requirements before launch.</p></details>
+      {pinned && <p className="fine">Decision brief includes the pinned hypothetical portfolio. Pilot gates use the illustrative batch data.</p>}
       <div className="pilot-actions">
-        <button type="button" className="secondary download-button" onClick={() => downloadExecutiveReport(outcomeName + (edited ? ' · edited' : ''), outcome)}>
+        <button type="button" className="secondary download-button" onClick={() => downloadExecutiveReport(outcomeName + (edited ? ' · edited' : ''), outcome, pinned)}>
           <Download size={15} aria-hidden="true" /> Download decision brief
         </button>
         <a href="#rollout" className="text-link">See the rollout plan <ArrowRight size={16} /></a>

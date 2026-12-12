@@ -202,3 +202,14 @@ button:disabled { cursor: default; opacity: .62; }
 
 .gate-ledger ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 5px 14px; list-style: none; margin: 8px 0 12px; padding: 0; }
 .gate-ledger li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); padding: 4px 0; }
+
+.optimizer-inputs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.optimizer-strategies { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 185px),1fr)); gap: 9px; margin: 9px 0; }
+.portfolio-strategy { display: grid; align-content: start; gap: 3px; border: 1px solid var(--border); background: #f3f7fc; border-radius: 7px; padding: 10px 12px; color: #223c56; }
+.portfolio-strategy strong { font-size: 17px; }
+.portfolio-strategy span { font-size: 13px; }
+.sensitivity-slider { margin: 12px 0; }
+.frontier-chart { height: 242px; min-width: 0; }
+.frontier-key { display: flex; flex-wrap: wrap; gap: 7px 20px; color: #304b66; font-size: 13px; }
+.frontier-key span:nth-child(2) { color: #83461b; }
+@media (max-width: 700px) { .optimizer-inputs { grid-template-columns: repeat(2, minmax(0,1fr)); } }
