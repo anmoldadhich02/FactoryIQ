@@ -157,7 +157,24 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await has('Twelve-month operating plan');
+  await has('final three complete months at scheduled production');
   await until(async () => await evaluate("document.activeElement?.tagName === 'H1'"), 'the rollout heading focus');
+
+  await click('button', 'Start guided demo');
+  await has('Step 1 of 6 · Baseline');
+  assert.equal(await evaluate("document.querySelector('.guide-back').disabled"), true);
+  for (const [index, label] of ['Investigate', 'Recommend', 'Simulate', 'Pilot', 'Rollout'].entries()) {
+    await click('.guide button', 'Next');
+    await has('Step ' + (index + 2) + ' of 6 · ' + label);
+  }
+  await capture('06-guided-rollout');
+  await click('.guide button', 'Back');
+  await has('Step 5 of 6 · Pilot');
+  await click('.guide button', 'Next');
+  await has('Step 6 of 6 · Rollout');
+  await click('.guide button', 'Finish');
+  assert.equal(await evaluate("document.querySelector('.guide') === null"), true);
+  await until(async () => await evaluate("document.activeElement.textContent.includes('Start guided demo')"), 'guided demo exit focus');
 
   await viewport(390, 844);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'The mobile rollout view fits its viewport');
@@ -216,7 +233,7 @@ try {
     assert.deepEqual(videoSize, [1440, 1080], 'Chrome can decode the fallback recording');
     await writeFile(resolve(output, 'factoryiq-walkthrough.webm'), Buffer.from(video, 'base64'));
   }
-  console.log('Passed: three cold loads, baseline, stratification, scenario edits, all pilot decisions, keyboard navigation, rollout, mobile layout, and loopback-only requests.');
+  console.log('Passed: three cold loads, baseline, stratification, scenario edits, all pilot decisions, guided demo, keyboard navigation, rollout, mobile layout, and loopback-only requests.');
 } finally {
   socket?.close();
   for (const child of [chrome, server]) child.kill();

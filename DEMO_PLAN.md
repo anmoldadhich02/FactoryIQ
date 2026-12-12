@@ -4,10 +4,13 @@ The invitation confirms Friday, 18 December 2026, an 8:30 a.m. IST reporting tim
 
 ## Core run, 11 minutes
 
-1. Baseline and discrepancy, 2 minutes. Show the ₹90 lakh problem and check which baseline feeds the simulator.
-2. Investigation, 2 minutes. Use the synthetic comparison to demonstrate how mix changes a ranking.
-3. Scenarios, 2 minutes. Move from the single-line preset at 3.604% to the four-line preset at 2.868%.
-4. Pilot, 3 minutes. Show 91 batches per arm and switch from the combined win to the throughput-loss fixture. Explain the batch assignment and the paired comparison.
-5. Rollout and close, 2 minutes. Summarize owners, guardrails, and the one-year target.
+Open the local release and select **Start guided demo**. Use the six steps to follow the decision order in the final deck.
 
-For a 30-minute slot, allow up to seven minutes for drill-downs and preserve twelve minutes for discussion, adjusting to panel direction. On 17 December, rehearse both paths with Wi-Fi off. Keep the submitted deck and local walkthrough accessible for fallback. Appendix AI-use note: “Generative AI assisted with planning, prototyping, and drafting. The presenter verified the source calculations and is responsible for the final recommendations.”
+1. **Baseline · 2 min.** Start with the ₹90 lakh business case. Contrast management, line and product counts. Explain the different baseline used for scenario savings.
+2. **Investigate · 2 min.** Reveal the synthetic reversal from Aggregate to Complex, then choose Shared mix. Explain why missing overlap prevents attribution to Line 2, Supplier B, or a machine.
+3. **Recommend · 1 min.** Request diagnostic work and an eligible production window. Show why the recipe check depends on a traceable changeover problem.
+4. **Simulate · 2 min.** Compare Line 2 at 3% (plant 3.484%) and 3.5% (plant 3.604%), then open the four-line plan (2.868% and ₹32.48 lakh gross).
+5. **Pilot · 3 min.** Show 91 batches per arm. Move from Balanced improvement to Throughput uncertain even though estimated throughput is acceptable, then to Throughput loss. The lower confidence bound must exceed 0.98.
+6. **Rollout · 1 min.** Ask for diagnosis and the pilot window. Withhold wider spending until verification and require below 3% in each of the final three complete months at planned output.
+
+Allow up to seven additional minutes for drill-downs in the 30-minute slot and preserve twelve minutes for discussion, adjusting to panel direction. On 17 December, rehearse with Wi-Fi off. Keep the final deck, all six screenshots and the local recording available if the live demo is unavailable. The deck already carries its AI-use disclosure.

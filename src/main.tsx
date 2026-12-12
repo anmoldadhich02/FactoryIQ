@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
+import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, Play, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
 import { Simulator } from './Simulator';
 import { Pilot } from './PilotView';
 import { Recommendations } from './Recommendations';
+import { DemoGuide } from './DemoGuide';
 import { rollout } from './data';
 import { Note, Tag } from './ui';
 import './styles.css';
@@ -45,11 +46,26 @@ function currentPage(): Page {
 
 function App() {
   const [page, setPage] = useState(currentPage);
+  const [guided, setGuided] = useState(false);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const pageHeading = useRef<HTMLHeadingElement>(null);
+  const step = pageKeys.indexOf(page);
+
+  function startGuide() {
+    setGuided(true);
+    location.hash = 'baseline';
+    if (page === 'baseline') pageHeading.current?.focus();
+  }
+
+  function exitGuide() {
+    setGuided(false);
+    requestAnimationFrame(() => startButton.current?.focus());
+  }
   useEffect(() => {
     function navigate() {
       setPage(currentPage());
       window.scrollTo(0, 0);
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('h1')?.focus());
+      requestAnimationFrame(() => pageHeading.current?.focus());
     }
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
@@ -67,9 +83,21 @@ function App() {
       <div className="sidebar-foot"><Activity size={17} /> Offline workspace</div>
     </aside>
     <div className="content">
-      <header className="topbar"><span>Manufacturing quality</span><Tag>Case Study 5</Tag></header>
+      <header className="topbar">
+        <span>Manufacturing quality</span>
+        <div className="top-actions">
+          <Tag>Case Study 5</Tag>
+          <button type="button" className="primary" ref={startButton} onClick={startGuide} disabled={guided}>
+            <Play size={14} aria-hidden="true" /> {guided ? 'Demo in progress' : 'Start guided demo'}
+          </button>
+        </div>
+      </header>
       <main id="main" className="workspace">
-        <div className="page-title"><h1 tabIndex={-1}>{active.title}</h1><p>{active.description}</p></div>
+        <div className="page-title"><h1 ref={pageHeading} tabIndex={-1}>{active.title}</h1><p>{active.description}</p></div>
+        {guided && <DemoGuide page={page} label={active.label} index={step} total={pageKeys.length}
+          onPrevious={() => { if (step > 0) location.hash = pageKeys[step - 1]; }}
+          onNext={() => { if (step < pageKeys.length - 1) location.hash = pageKeys[step + 1]; }}
+          onExit={exitGuide} />}
         <div className="view-stack"><Suspense fallback={<p role="status">Loading case evidence…</p>}><View /></Suspense></div>
       </main>
     </div>

@@ -48,8 +48,8 @@ export const syntheticComparison = [
 ] as const;
 
 export const rollout = [
-  { months: 'Months 1–2', title: 'Validate the baseline', owner: 'Quality + Data', gate: 'Reconcile periods, inspection coverage, product and batch identifiers.' },
-  { months: 'Months 3–4', title: 'Run the controlled pilot', owner: 'Quality + Operations', gate: 'Approve the protocol, randomize eligible pairs, and review guardrails.' },
-  { months: 'Months 5–8', title: 'Expand approved changes', owner: 'Operations + Finance', gate: 'Confirm an eligible-cohort benefit and positive net value before expansion.' },
-  { months: 'Months 9–12', title: 'Sustain the improvement', owner: 'Plant leadership', gate: 'Track the below-3% goal, throughput and costs. Escalate deterioration.' },
+  { months: 'Months 1–2', title: 'Validate the baseline', owner: 'Quality', gate: 'Reconcile first inspections and select one recurring defect with comparable records.' },
+  { months: 'Months 3–4', title: 'Run the controlled pilot', owner: 'Process Engineering', gate: 'Randomize eligible pairs and review defect, throughput, cost and guardrail evidence.' },
+  { months: 'Months 5–8', title: 'Expand approved changes', owner: 'Line Supervisors', gate: 'Replicate the change on a comparable machine or product before expanding.' },
+  { months: 'Months 9–12', title: 'Sustain the improvement', owner: 'Plant Head + Finance', gate: 'Confirm below 3% in each of the final three complete months at scheduled production.' },
 ] as const;

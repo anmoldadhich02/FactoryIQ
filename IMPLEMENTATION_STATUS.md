@@ -16,3 +16,7 @@ Verified on 12 December. The simulator includes both Line 2 targets with their i
 ## Milestone 2 · Investigation and recommendations
 
 Verified on 12 December. The investigation can compare the aggregate, individual products and a movable common mix with synthetic labels and evidence gaps. Recommend links observed failure concentration to a conditional setup check, possible alternative leads, three case-derived financial projections and the required approval evidence. The rollout screen now states the final-three-month rule. Thirteen domain tests, the production build and the browser path through Recommend passed.
+
+## Milestone 3 · Guided demo
+
+The six-step presenter flow passed end-to-end on 12 December, including forward/back navigation, finish and focus restoration without network services. The application now uses the deck's rollout owners and exact final-three-month success measure. The runbook follows the same route and includes the new throughput distinction.

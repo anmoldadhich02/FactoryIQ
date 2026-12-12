@@ -156,3 +156,18 @@ legend { font-size: 13px; font-weight: 750; padding: 0 4px; }
   .decision-brief { flex-wrap: wrap; align-items: flex-start; }
   .decision-columns { grid-template-columns: 1fr; }
 }
+
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.guide { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px 15px; border: 1px solid #d2dfea; border-left: 4px solid #c47c2c; border-radius: 10px; background: #fff; margin-bottom: 17px; }
+.guide-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; color: #24496f; font-size: 13px; }
+.guide-label span { font-size: 12px; color: var(--muted); }
+.guide-copy p { margin-top: 3px; font-size: 13px; line-height: 1.45; }
+.guide-controls { display: flex; gap: 6px; align-items: center; flex: none; }
+.guide-back { display: inline-flex; align-items: center; gap: 5px; }
+.icon-button { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 7px; color: #24496f; background: #fff; }
+.icon-button:hover { background: #edf3fa; }
+button:disabled { cursor: default; opacity: .62; }
+@media (max-width: 720px) {
+  .guide { flex-wrap: wrap; gap: 9px; }
+  .topbar { flex-wrap: wrap; }
+}
