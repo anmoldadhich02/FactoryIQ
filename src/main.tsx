@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, Play, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
+import { Activity, ArrowRight, BrainCircuit, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, Play, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
 import { Simulator } from './Simulator';
 import { Pilot } from './PilotView';
 import { Recommendations } from './Recommendations';
@@ -10,6 +10,7 @@ import { rollout } from './data';
 import { Note, Tag } from './ui';
 import './styles.css';
 
+const ModelView = lazy(() => import('./ModelView').then(module => ({ default: module.ModelView })));
 const Baseline = lazy(() => import('./Evidence').then(module => ({ default: module.Baseline })));
 const Investigation = lazy(() => import('./Evidence').then(module => ({ default: module.Investigation })));
 
@@ -35,9 +36,11 @@ const pages = {
   simulate: { label: 'Simulate', title: 'Scenario simulator', description: 'Compare intervention targets, projected savings and production volume.', icon: SlidersHorizontal, view: Simulator },
   pilot: { label: 'Pilot', title: 'Controlled pilot', description: 'Size a batch experiment and apply quality, throughput and financial decision rules.', icon: FlaskConical, view: Pilot },
   rollout: { label: 'Rollout', title: 'Rollout and monitoring', description: 'Turn pilot evidence into an operating plan with clear owners and review gates.', icon: ClipboardCheck, view: Rollout },
+  ml: { label: 'Model lab', title: 'Explainable model lab', description: 'Explore a synthetic prediction and compare it with the simple operating rule.', icon: BrainCircuit, view: ModelView },
 };
 type Page = keyof typeof pages;
 const pageKeys = Object.keys(pages) as Page[];
+const guidePages = pageKeys.filter(key => key !== 'ml');
 
 function currentPage(): Page {
   const hash = location.hash.slice(1);
@@ -49,7 +52,7 @@ function App() {
   const [guided, setGuided] = useState(false);
   const startButton = useRef<HTMLButtonElement>(null);
   const pageHeading = useRef<HTMLHeadingElement>(null);
-  const step = pageKeys.indexOf(page);
+  const step = page === 'ml' ? -1 : guidePages.indexOf(page);
 
   function startGuide() {
     setGuided(true);
@@ -63,7 +66,9 @@ function App() {
   }
   useEffect(() => {
     function navigate() {
-      setPage(currentPage());
+      const next = currentPage();
+      if (next === 'ml') setGuided(false);
+      setPage(next);
       window.scrollTo(0, 0);
       requestAnimationFrame(() => pageHeading.current?.focus());
     }
@@ -94,9 +99,9 @@ function App() {
       </header>
       <main id="main" className="workspace">
         <div className="page-title"><h1 ref={pageHeading} tabIndex={-1}>{active.title}</h1><p>{active.description}</p></div>
-        {guided && <DemoGuide page={page} label={active.label} index={step} total={pageKeys.length}
-          onPrevious={() => { if (step > 0) location.hash = pageKeys[step - 1]; }}
-          onNext={() => { if (step < pageKeys.length - 1) location.hash = pageKeys[step + 1]; }}
+        {guided && page !== 'ml' && <DemoGuide page={page} label={active.label} index={step} total={guidePages.length}
+          onPrevious={() => { if (step > 0) location.hash = guidePages[step - 1]; }}
+          onNext={() => { if (step < guidePages.length - 1) location.hash = guidePages[step + 1]; }}
           onExit={exitGuide} />}
         <div className="view-stack"><Suspense fallback={<p role="status">Loading case evidence…</p>}><View /></Suspense></div>
       </main>

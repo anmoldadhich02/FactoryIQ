@@ -187,6 +187,16 @@ try {
   assert.equal(await evaluate("document.querySelector('.guide') === null"), true);
   await until(async () => await evaluate("document.activeElement.textContent.includes('Start guided demo')"), 'guided demo exit focus');
 
+  await click('nav a', 'Model lab');
+  await has('Explainable model lab');
+  await has('29.25%');
+  await evaluate(`[...document.querySelectorAll('label.check-field')].find(node => node.textContent.trim() === 'Setup exception').querySelector('input').click()`);
+  await has('No setup exception or high sensor deviation');
+  assert.equal(await evaluate("document.body.innerText.includes('29.25%')"), false);
+  await click('button', 'Reset example');
+  await has('29.25%');
+  await capture('07-explainable-model');
+
   await viewport(390, 844);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'The mobile rollout view fits its viewport');
   await click('nav a', 'Baseline');

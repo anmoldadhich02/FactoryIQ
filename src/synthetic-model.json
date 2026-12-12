@@ -1,0 +1,40 @@
+{
+  "source": "SYNTHETIC ONLY · seeded feasibility benchmark · no factory performance evidence",
+  "seed": 1907,
+  "training": {
+    "periods": "1–8",
+    "records": 4000
+  },
+  "holdout": {
+    "periods": "9–12",
+    "records": 2000,
+    "failures": 167
+  },
+  "logistic": {
+    "averagePrecision": 0.1938656307528864,
+    "brier": 0.07267582034703944
+  },
+  "simpleRule": {
+    "averagePrecision": 0.12329255072992189,
+    "brier": 0.07463077627252192
+  },
+  "ruleRisks": [
+    0.04046242774566474,
+    0.16404494382022472
+  ],
+  "logisticCoefficients": {
+    "intercept": -3.207414637233777,
+    "complexProduct": 0.4403464495332251,
+    "setupException": 1.3256682143035043,
+    "sensorDeviation": 1.3951293452610198
+  },
+  "syntheticExample": {
+    "probability": 0.29248442308081724,
+    "logOddsContributions": {
+      "intercept": -3.207414637233777,
+      "complexProduct": 0.4403464495332251,
+      "setupException": 1.3256682143035043,
+      "sensorDeviation": 0.558051738104408
+    }
+  }
+}

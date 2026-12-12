@@ -40,3 +40,7 @@ The GitHub and local heads matched at `a0e35c2`. All 13 baseline tests passed an
 ### Pilot evidence milestone
 
 Fifteen tests passed at the milestone, along with the production build and the full loopback Chrome flow. A browser edit that reduces a batch from 50 to 49 first inspections changes SCALE to RETEST. The pilot now displays separate total and known-good paired throughput ratios, explicit evidence checks, and net value computed from editable cohort assumptions.
+
+### Explainable ML milestone
+
+The optional Model lab reproduces the committed benchmark, including the default 29.25% synthetic-unit score, individual log-odds contributions, the simple-rule threshold and group risk, and held-out average precision and Brier loss. The generated model artifact matched a fresh CLI run byte for byte. Seventeen tests, build and Chrome interaction passed at the milestone. The core route remains six steps.

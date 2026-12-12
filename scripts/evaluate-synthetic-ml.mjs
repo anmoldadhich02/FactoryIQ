@@ -73,6 +73,7 @@ console.log(JSON.stringify({
   holdout: { periods: '9–12', records: holdout.length, failures: holdout.reduce((sum, row) => sum + row.failed, 0) },
   logistic: evaluate(row => sigmoid(logit(weights, row.features))),
   simpleRule: evaluate(row => ruleRisks[ruleGroup(row)]),
+  ruleRisks,
   logisticCoefficients: Object.fromEntries(featureNames.map((name, index) => [name, weights[index]])),
   syntheticExample: {
     probability: sigmoid(logit(weights, example)),
