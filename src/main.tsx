@@ -1,0 +1,77 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, ScanLine, SlidersHorizontal } from 'lucide-react';
+import { Simulator } from './Simulator';
+import { Pilot } from './PilotView';
+import { rollout } from './data';
+import { Note, Tag } from './ui';
+import './styles.css';
+
+const Baseline = lazy(() => import('./Evidence').then(module => ({ default: module.Baseline })));
+const Investigation = lazy(() => import('./Evidence').then(module => ({ default: module.Investigation })));
+
+function Rollout() {
+  return <><section className="panel">
+    <div className="panel-head"><div><h2>Twelve-month operating plan</h2><p>Review evidence before moving to the next phase.</p></div><Tag>Proposed plan</Tag></div>
+    <ol className="roadmap">{rollout.map(phase => <li key={phase.months}>
+      <div className="phase-time">{phase.months}</div><div><h3>{phase.title}</h3><p>{phase.gate}</p></div><span>{phase.owner}</span>
+    </li>)}</ol>
+  </section>
+  <div className="split even"><section className="panel"><h2>Weekly operating review</h2>
+    <ul className="steps"><li><b>Quality</b> reviews failure rate, coverage, defect severity and adherence.</li>
+    <li><b>Operations</b> reviews good units per scheduled hour, setup time and downtime.</li>
+    <li><b>Finance</b> checks avoided rework, recurring intervention cost and realized net value.</li></ul>
+  </section><section className="panel"><h2>Monthly scale decision</h2><p>Review the defect rate and throughput at a consistent product mix. Escalate guardrail breaches to Quality and Operations. Update the cost case as actual data becomes available.</p><a className="text-link" href="#pilot">Review the pilot gates <ArrowRight size={16} /></a></section></div>
+  <Note title="Plan status">Proposed actions for the case study. Pilot approval and rollout require verified factory evidence.</Note></>;
+}
+
+const pages = {
+  baseline: { label: 'Baseline', title: 'Production baseline', description: 'Understand the monthly cost of defects and reconcile the published figures.', icon: ChartNoAxesColumnIncreasing, view: Baseline },
+  investigate: { label: 'Investigate', title: 'Investigate Line 2', description: 'Prioritize the largest source of failures and examine how product mix can affect the comparison.', icon: ScanLine, view: Investigation },
+  simulate: { label: 'Simulate', title: 'Scenario simulator', description: 'Compare intervention targets, projected savings and production volume.', icon: SlidersHorizontal, view: Simulator },
+  pilot: { label: 'Pilot', title: 'Controlled pilot', description: 'Size a batch experiment and apply quality, throughput and financial decision rules.', icon: FlaskConical, view: Pilot },
+  rollout: { label: 'Rollout', title: 'Rollout and monitoring', description: 'Turn pilot evidence into an operating plan with clear owners and review gates.', icon: ClipboardCheck, view: Rollout },
+};
+type Page = keyof typeof pages;
+const pageKeys = Object.keys(pages) as Page[];
+
+function currentPage(): Page {
+  const hash = location.hash.slice(1);
+  return pageKeys.find(key => key === hash) ?? 'baseline';
+}
+
+function App() {
+  const [page, setPage] = useState(currentPage);
+  useEffect(() => {
+    function navigate() {
+      setPage(currentPage());
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('h1')?.focus());
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
+  useEffect(() => { document.title = pages[page].title + ' · FactoryIQ'; }, [page]);
+  const active = pages[page];
+  const View: ComponentType = active.view;
+  return <div className="shell">
+    <aside className="sidebar">
+      <a className="brand" href="#baseline"><span className="brand-icon"><Factory size={23} /></span><div><strong>FactoryIQ</strong><small>Quality intelligence</small></div></a>
+      <nav aria-label="Quality workflow">{pageKeys.map(key => {
+        const { label, icon: Icon } = pages[key];
+        return <a key={key} href={'#' + key} aria-current={page === key ? 'page' : undefined}><Icon size={19} /><span>{label}</span></a>;
+      })}</nav>
+      <div className="sidebar-foot"><Activity size={17} /> Offline workspace</div>
+    </aside>
+    <div className="content">
+      <header className="topbar"><span>Manufacturing quality</span><Tag>Case Study 5</Tag></header>
+      <main id="main" className="workspace">
+        <div className="page-title"><h1 tabIndex={-1}>{active.title}</h1><p>{active.description}</p></div>
+        <div className="view-stack"><Suspense fallback={<p role="status">Loading case evidence…</p>}><View /></Suspense></div>
+      </main>
+    </div>
+  </div>;
+}
+
+createRoot(document.getElementById('root')!).render(<App />);

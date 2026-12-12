@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
+
+const chromePath = process.env.FACTORYIQ_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const origin = 'http://127.0.0.1:4182';
+const profile = await mkdtemp(resolve(tmpdir(), 'factoryiq-chrome-'));
+const output = process.argv[2] ? resolve(process.argv[2]) : null;
+const recorded = [];
+const external = [];
+const exceptions = [];
+const loaded = new Set();
+const server = spawn(process.execPath, ['scripts/serve.mjs'], { env: { ...process.env, FACTORYIQ_PORT: '4182' } });
+const chrome = spawn(chromePath, [
+  '--headless=new', '--no-first-run', '--disable-background-networking', '--no-default-browser-check',
+  '--disable-extensions', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+  '--user-data-dir=' + profile, 'about:blank',
+], { stdio: 'ignore' });
+let processError;
+for (const child of [server, chrome]) child.on('error', error => { processError = error; });
+let socket;
+
+async function until(test, label) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (processError) throw processError;
+    if (await test()) return;
+    await pause(100);
+  }
+  throw new Error('Timed out waiting for ' + label);
+}
+
+try {
+  await until(async () => (await fetch(origin).catch(() => null))?.ok, 'the loopback server');
+  let target;
+  await until(async () => {
+    try {
+      const port = (await readFile(resolve(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0];
+      const tabs = await fetch('http://127.0.0.1:' + port + '/json/list').then(reply => reply.json());
+      target = tabs.find(tab => tab.type === 'page');
+      return Boolean(target);
+    } catch { return false; }
+  }, 'Chrome');
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((done, reject) => {
+    socket.addEventListener('open', done, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+  let requestId = 0;
+  const pending = new Map();
+  function send(method, params = {}) {
+    const id = ++requestId;
+    return new Promise((done, reject) => {
+      pending.set(id, { done, reject });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  socket.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (pending.has(message.id)) {
+      const { done, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(message.error.message));
+      else done(message.result);
+    }
+    if (message.method === 'Runtime.exceptionThrown') exceptions.push(message.params.exceptionDetails);
+    if (message.method === 'Fetch.requestPaused') {
+      const { request, requestId } = message.params;
+      if (new URL(request.url).origin === origin) {
+        loaded.add(request.url);
+        void send('Fetch.continueRequest', { requestId });
+      } else {
+        external.push(request.url);
+        void send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' });
+      }
+    }
+  });
+  async function evaluate(expression) {
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+    return result.result.value;
+  }
+  const has = text => until(async () => await evaluate('document.body?.innerText.includes(' + JSON.stringify(text) + ')'), text);
+  const click = (selector, label) => evaluate(`(() => {
+    const element = [...document.querySelectorAll(${JSON.stringify(selector)})].find(node => node.textContent.trim() === ${JSON.stringify(label)});
+    if (!element) throw Error('Missing control: ' + ${JSON.stringify(label)});
+    element.click();
+  })()`);
+  const capture = async name => {
+    if (!output) return;
+    await pause(150);
+    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(resolve(output, name + '.png'), Buffer.from(data, 'base64'));
+    recorded.push(data);
+  };
+  const viewport = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  if (output) await mkdir(output, { recursive: true });
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  await send('Fetch.enable', { patterns: [{ urlPattern: 'http*://*' }] });
+  await viewport(1440, 1080);
+  await send('Page.navigate', { url: origin + '/#baseline' });
+  await has('4,390');
+  await has('₹90.00 lakh');
+  await capture('01-production-baseline');
+
+  await click('nav a', 'Investigate');
+  await has('9.1%');
+  await click('button', 'Complex');
+  await has('12.0%');
+  await has('The same-product comparison reverses the ranking');
+  await capture('02-product-comparison');
+
+  await click('nav a', 'Simulate');
+  await click('button', 'Line 2 only');
+  await has('3.604%');
+  await click('button', 'Four-line plan');
+  await has('2.868%');
+  await has('₹32.48 lakh');
+  await capture('03-four-line-scenario');
+  await evaluate(`(() => {
+    const input = document.querySelector('fieldset input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '0');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  assert.equal(await evaluate("document.querySelector('button[aria-pressed=true]').textContent"), 'Custom');
+
+  await click('nav a', 'Pilot');
+  await has('9,100');
+  await has('SCALE');
+  await click('button', 'Uncertain effect');
+  await has('RETEST');
+  await click('button', 'Throughput loss');
+  await has('STOP');
+  await has('The good-units-per-hour loss exceeds');
+  await capture('04-pilot-throughput-stop');
+  await evaluate("document.querySelector('nav a[href=\"#rollout\"]').focus()");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await has('Twelve-month operating plan');
+  await until(async () => await evaluate("document.activeElement?.tagName === 'H1'"), 'the rollout heading focus');
+
+  await viewport(390, 844);
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'The mobile rollout view fits its viewport');
+  await click('nav a', 'Baseline');
+  await has('4,390');
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'The mobile baseline fits its viewport');
+  for (let start = 0; start < 2; start++) {
+    await send('Page.navigate', { url: 'about:blank' });
+    await until(async () => await evaluate("location.href === 'about:blank'"), 'the blank page');
+    await send('Page.navigate', { url: origin + '/#baseline' });
+    await has('₹90.00 lakh');
+  }
+
+  assert.deepEqual(external, [], 'FactoryIQ requested only loopback assets');
+  assert.deepEqual(exceptions, [], 'No uncaught page exceptions');
+  assert.ok(loaded.size >= 4, 'Chrome loaded the static build and its chunks');
+
+  if (output) {
+    const video = await evaluate(`(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1440;
+      canvas.height = 1080;
+      document.body.replaceChildren(canvas);
+      const context = canvas.getContext('2d');
+      const frames = await Promise.all(${JSON.stringify(recorded)}.map(async data => {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + data;
+        await image.decode();
+        return image;
+      }));
+      const recorder = new MediaRecorder(canvas.captureStream(24), { mimeType: 'video/webm;codecs=vp8' });
+      const chunks = [];
+      const result = new Promise(resolve => { recorder.onstop = () => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(new Blob(chunks, { type: 'video/webm' }));
+      }; });
+      recorder.ondataavailable = event => chunks.push(event.data);
+      recorder.start();
+      for (const frame of frames) {
+        context.drawImage(frame, 0, 0);
+        await new Promise(resolve => setTimeout(resolve, 2400));
+      }
+      recorder.stop();
+      return result;
+    })()`);
+    const videoSize = await evaluate(`(async () => {
+      const playback = document.createElement('video');
+      playback.src = 'data:video/webm;base64,' + ${JSON.stringify(video)};
+      await new Promise((resolve, reject) => {
+        playback.onloadeddata = resolve;
+        playback.onerror = reject;
+      });
+      return [playback.videoWidth, playback.videoHeight];
+    })()`);
+    assert.deepEqual(videoSize, [1440, 1080], 'Chrome can decode the fallback recording');
+    await writeFile(resolve(output, 'factoryiq-walkthrough.webm'), Buffer.from(video, 'base64'));
+  }
+  console.log('Passed: three cold loads, baseline, stratification, scenario edits, all pilot decisions, keyboard navigation, rollout, mobile layout, and loopback-only requests.');
+} finally {
+  socket?.close();
+  for (const child of [chrome, server]) child.kill();
+  await pause(500);
+  await rm(profile, { recursive: true, force: true, maxRetries: 3 });
+}
