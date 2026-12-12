@@ -49,3 +49,14 @@ it('validates evidence, enforces strict target equality, and keeps the frontier 
   })) })!;
   expect(tied.minimum!.id).toBe(tied.maximum!.id);
 });
+
+it('resolves equal modeled net and rate by stable line order', () => {
+  const units = [26000, 24000, 28000, 22000];
+  const rates = [3, 7.2, 4.1, 3.8];
+  const plan = optimize({ ...optimizerDefaults, target: 4.45, budgetLakh: 1,
+    packages: rates.map((rate, i) => ({ targetRate: rate - 10000 / units[i], upfrontLakh: 1, monthlyLakh: 0, throughput: 1 })),
+  })!;
+  expect(plan.minimum?.indices).toEqual([0]);
+  expect(plan.maximum?.indices).toEqual([0]);
+  expect(plan.robust?.indices).toEqual([0]);
+});

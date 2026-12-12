@@ -21,3 +21,7 @@ Freeze by **16 December 2026**, rehearse **17 December**, and present **18 Decem
 2. **P1 · Explainable ML.** Reuse the seeded fit and rule. Verify browser predictions against the benchmark, show additive log-odds contributions, and keep the workspace outside approval and the six-step core.
 3. **P1 · Executive handoff and polish.** Export a self-contained decision snapshot from the current pilot, review every screen at presentation and mobile widths, and regenerate and verify the offline bundle. Prefer readable HTML export to adding a PDF renderer.
 4. **P1 · CI.** Automate clean installation, tests, build and browser smoke on GitHub. Keep release publication manual. The 16 December freeze protects the working presentation from infrastructure changes.
+
+## Portfolio release
+
+See the [portfolio roadmap](COMPETITIVE_ENHANCEMENT_PLAN.md), [feature evaluation](FEATURE_EVALUATION.md), [design system](DESIGN_SYSTEM.md), [red-team review](RED_TEAM_REVIEW.md), and [acceptance criteria](FINAL_ACCEPTANCE_CRITERIA.md). Keep the prior d624ce0 release available.

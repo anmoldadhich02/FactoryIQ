@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { FactoryOverview } from './FactoryOverview';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { lineSummary } from './calculations';
 import { optimize, optimizerDefaults, portfolioLabel, portfolioResult, type PlanningSnapshot, type Portfolio } from './optimizer';
@@ -9,16 +10,21 @@ const packageFields = [
   ['monthlyLakh', 'Recurring (₹ lakh/month)'], ['throughput', 'Assumed throughput ratio'],
 ] as const;
 
-function Strategy({ title, portfolio }: { title: string; portfolio?: Portfolio }) {
+function Strategy({ title, portfolio, adverse = false }: { title: string; portfolio?: Portfolio; adverse?: boolean }) {
   return <section className="portfolio-strategy"><h3>{title}</h3>
-    {portfolio ? <><strong>{portfolioLabel(portfolio)}</strong><span>{percent(portfolio.nominal.rate, 3)} nominal · {rupees(portfolio.nominal.upfront)} upfront</span>
+    {portfolio ? <><strong>{portfolioLabel(portfolio)}</strong><span>{percent(adverse ? portfolio.adverse.rate : portfolio.nominal.rate, adverse ? 5 : 3)} {adverse ? 'at minimum effectiveness' : 'nominal'} · {rupees(portfolio.nominal.upfront)} upfront</span>
       <span>{portfolio.inBudget ? 'Within current budget' : 'Above current budget'}</span></> : <span>No qualifying portfolio</span>}
   </section>;
 }
 
-const headroomUnits = (units: number) => units.toLocaleString('en-IN', { maximumFractionDigits: 3, signDisplay: 'exceptZero' });
+const headroomUnits = (units: number) => {
+  if (Math.abs(units) < 1e-7) return 'At the target boundary';
+  return Math.abs(units).toLocaleString('en-IN', { maximumFractionDigits: 3 }) + ' expected failures ' + (units > 0 ? 'below' : 'above') + ' target';
+};
 
 export function BudgetOptimizer({ onPin, pinned }: { onPin: (snapshot: PlanningSnapshot) => void; pinned: PlanningSnapshot | null }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   const [input, setInput] = useState(optimizerDefaults);
   const [effectiveness, setEffectiveness] = useState(100);
   const [selection, setSelection] = useState<number | null>(null);
@@ -36,7 +42,7 @@ export function BudgetOptimizer({ onPin, pinned }: { onPin: (snapshot: PlanningS
 
   return <div className="view-stack">
     <section className="panel optimizer-controls">
-      <div className="panel-head"><div><h2>Which improvements fit the budget?</h2><p>16 portfolios across four lines at fixed case volumes.</p></div><Tag tone="amber">Hypothetical planning</Tag></div>
+      <div className="panel-head"><div><h2 ref={heading} tabIndex={-1}>Which improvements fit the budget?</h2><p>16 portfolios across four lines at fixed case volumes.</p></div><Tag tone="amber">Hypothetical planning</Tag></div>
       <div className="form-row optimizer-inputs">
         <NumberInput label="Budget (₹ lakh)" value={input.budgetLakh} max={1e6} onChange={budgetLakh => setInput({ ...input, budgetLakh })} />
         <NumberInput label="Defect target (%)" value={input.target} max={100} onChange={target => setInput({ ...input, target })} />
@@ -58,10 +64,15 @@ export function BudgetOptimizer({ onPin, pinned }: { onPin: (snapshot: PlanningS
         <div className="panel-head"><div><h2>{result.maximum ? 'Target qualifies at full effectiveness' : 'Target infeasible under these assumptions'}</h2>
           <p>{result.infeasibility ?? (result.robust ? 'A strategy also qualifies at the configured minimum effectiveness.' : 'No within-budget strategy qualifies at the configured minimum effectiveness.')}</p></div>
           <Tag tone={result.maximum ? 'green' : 'amber'}>{result.maximum ? 'Nominal result' : 'Constraint unmet'}</Tag></div>
+        <div className="optimizer-headline">
+          <div><small>Selected nominal rate</small><strong>{percent(selected.nominal.rate, 3)}</strong></div>
+          <div><small>At {input.minimumEffectiveness}% effectiveness</small><strong>{percent(selected.adverse.rate, 5)}</strong></div>
+          <div><small>Nominal headroom</small><strong>{selected.nominal.headroomPoints.toFixed(3)} pp</strong><span>{headroomUnits(selected.nominal.headroomUnits)}</span></div>
+        </div>
         <div className="optimizer-strategies">
           <Strategy title="Minimum qualifying investment" portfolio={result.minimum} />
           <Strategy title="Maximum monthly net within budget" portfolio={result.maximum} />
-          <Strategy title="Greatest adverse-case headroom" portfolio={result.robust} />
+          <Strategy title="Greatest adverse-case headroom" portfolio={result.robust} adverse />
         </div>
         {!result.maximum && result.closest && <p className="fine">Closest within budget: {portfolioLabel(result.closest)}, {percent(result.closest.nominal.rate, 3)} projected defects.</p>}
       </section>
@@ -85,7 +96,7 @@ export function BudgetOptimizer({ onPin, pinned }: { onPin: (snapshot: PlanningS
           <input type="range" min={0} max={100} value={effectiveness} onChange={event => setEffectiveness(event.currentTarget.valueAsNumber)} /></label>
         <div className="metrics compact" aria-live="polite">
           <Metric title="Stress-tested rate" value={percent(sensitivity.rate, 5)} detail={sensitivity.headroomUnits > 1e-7 ? 'Below defect target' : 'Defect target unmet'} accent />
-          <Metric title="Defect headroom" value={sensitivity.headroomPoints.toFixed(5) + ' pp'} detail={headroomUnits(sensitivity.headroomUnits) + ' expected failed units vs target'} />
+          <Metric title="Defect headroom" value={sensitivity.headroomPoints.toFixed(5) + ' pp'} detail={headroomUnits(sensitivity.headroomUnits)} />
           <Metric title="Scenario net per month" value={rupees(sensitivity.net)} detail={rupees(sensitivity.gross) + ' gross economic value'} />
           <Metric title="Expected failures" value={number(sensitivity.failures)} detail="At 100,000 monthly units" />
         </div>
@@ -103,7 +114,7 @@ export function BudgetOptimizer({ onPin, pinned }: { onPin: (snapshot: PlanningS
         <div className="panel-head"><div><h2>Budget versus achievable defect rate</h2><p>Lowest projected rate at each spend, after the assumed throughput and net-value screens.</p></div></div>
         <div className="frontier-chart" aria-hidden="true"><ResponsiveContainer width="100%" height="100%"><LineChart data={result.frontier} margin={{ left: -8, right: 25, top: 9, bottom: 6 }}>
           <CartesianGrid vertical={false} stroke="#dce6ef" />
-          <XAxis type="number" dataKey="budgetLakh" unit="L" tick={{ fill: '#304b66', fontSize: 12 }} />
+          <XAxis type="number" domain={[0, 'dataMax']} allowDataOverflow dataKey="budgetLakh" unit="L" tick={{ fill: '#304b66', fontSize: 12 }} />
           <YAxis domain={[Math.min(input.target, ...result.frontier.map(point => point.nominal)), Math.max(input.target, 4.492)]} tickFormatter={value => percent(Number(value))} tick={{ fill: '#304b66', fontSize: 12 }} />
           <ReferenceLine y={input.target} stroke="#92501f" strokeDasharray="4 4" />
           <Tooltip labelFormatter={value => 'Budget ₹' + value + ' lakh'} formatter={(value: number) => percent(value, 5)} />
@@ -114,6 +125,7 @@ export function BudgetOptimizer({ onPin, pinned }: { onPin: (snapshot: PlanningS
         <details><summary>Read frontier values</summary><div className="table-scroll"><table><thead><tr><th scope="col">Budget</th><th scope="col">Nominal</th><th scope="col">Adverse case</th></tr></thead>
           <tbody>{result.frontier.map(point => <tr key={point.budgetLakh}><th scope="row">₹{number(point.budgetLakh)} lakh</th><td>{percent(point.nominal, 5)}</td><td>{percent(point.adverse, 5)}</td></tr>)}</tbody></table></div></details>
       </section>
+      <FactoryOverview lines={sensitivity.modeledLines} />
     </>}
   </div>;
 }

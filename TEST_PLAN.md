@@ -16,3 +16,7 @@
 - Confirm browser inference matches the generated model coefficients and rule threshold, and that the demo guide remains a six-step path. Verify model provenance by regenerating the reference metrics from the seeded benchmark.
 - Download an offline executive brief from the current pilot and verify the decision, evidence, financial assumptions, uncertainty and limitations. Confirm the downloaded HTML has no scripts or remote assets.
 - Review all seven desktop snapshots and assert horizontal fit in all seven routes at 390 px. Run a cold-start loopback-only browser walk from an archive extracted with no `node_modules`.
+
+## Portfolio acceptance
+
+See [release acceptance](FINAL_ACCEPTANCE_CRITERIA.md). The optimizer tests cross-check the 16 subsets and stable tie behavior. The browser flow changes the budget, evaluates nominal and adverse results, inspects a line, downloads a pinned brief, resets, and checks framing at presentation and mobile widths.

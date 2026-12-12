@@ -62,3 +62,9 @@ The pilot screen and HTML brief now share individual gate statuses while retaini
 ### Portfolio and brief milestone
 
 The exact optimizer evaluates 16 portfolios and separates nominal qualification from the configurable adverse case. The ₹35/42/52 lakh checks and every default subset were verified against independent failure and cost sums. The combined milestone passed 23 tests, the build, and Chrome checks for budget changes, a real brief download with the pinned portfolio, reset, and layout at 1280×720, 1920×1080 and 390 px. The fallback ZIP has not been replaced at this checkpoint.
+
+### Line overview and technical defence
+
+The optional four-line comparison passed after the core checks. It shows the published monthly volume and baseline rate beside the selected modeled rate. The production architecture proposal, reviewer answers, five competitive references, and updated runbook are now in the repository. The current build passed 24 tests and regenerated the synthetic model reference.
+
+The full loopback workflow passed at 1280×720 and 1920×1080, including keyboard sensitivity, the updated gate panel, the pinned HTML brief, and reset. The baseline loaded in 227 ms and 158 ms respectively on the rehearsal hardware. The refreshed nine screenshots and browser-decoded video were captured from the enhanced build. The release archive remains staged separately until extracted-archive and hosted checks pass.

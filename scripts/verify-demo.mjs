@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 
+const [captureWidth, captureHeight] = process.env.FACTORYIQ_PROJECTOR === '720'
+  ? [1280, 720] : process.env.FACTORYIQ_PROJECTOR === '1080' ? [1920, 1080] : [1440, 1080];
 const chromePath = process.env.FACTORYIQ_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const origin = 'http://127.0.0.1:4182';
 const profile = await mkdtemp(resolve(tmpdir(), 'factoryiq-chrome-'));
@@ -102,10 +104,11 @@ try {
   await send('Network.enable');
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   await send('Fetch.enable', { patterns: [{ urlPattern: 'http*://*' }] });
-  await viewport(1440, 1080);
+  await viewport(captureWidth, captureHeight);
   await send('Page.navigate', { url: origin + '/#baseline' });
   await has('4,390');
   await has('₹90.00 lakh');
+  console.log('Baseline visible at ' + Math.round(await evaluate('performance.now()')) + ' ms (' + captureWidth + '×' + captureHeight + ').');
   await capture('01-production-baseline');
 
   await click('nav a', 'Investigate');
@@ -154,9 +157,21 @@ try {
   await has('2.998%');
   await has('3.01294%');
   await has('99.8661%');
+  await evaluate("document.querySelector('.sensitivity-slider input').focus()");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+  await until(() => evaluate("[...document.querySelectorAll('.metric')].some(node => node.innerText.includes('Stress-tested rate') && node.innerText.includes('3.01294%'))"), 'the 99% keyboard sensitivity result');
+  await evaluate('window.scrollTo(0, 0)');
   await capture('08-portfolio-optimizer');
+  await evaluate("document.querySelector('.sensitivity-slider input').focus()");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
   await setBudget(52);
   await has('2.88424%');
+  await evaluate("document.querySelector('.factory-overview').scrollIntoView()");
+  await evaluate("document.querySelectorAll('.factory-line')[2].click()");
+  await has('1,148 case-derived monthly failures versus 784 modeled failures');
+  await capture('09-production-line-overview');
   await click('button', 'Include in decision brief');
   await has('Brief snapshot saved');
   await click('a', 'Pilot and decision brief');
@@ -184,6 +199,7 @@ try {
   await click('button', 'Throughput loss');
   await has('STOP');
   await has('The observed total-units-per-hour loss exceeds');
+  await click('button', 'Jump to evaluation');
   await capture('05-pilot-throughput-stop');
   await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profile });
   await click('button', 'Download decision brief');
@@ -263,8 +279,8 @@ try {
   if (output) {
     const video = await evaluate(`(async () => {
       const canvas = document.createElement('canvas');
-      canvas.width = 1440;
-      canvas.height = 1080;
+      canvas.width = ${captureWidth};
+      canvas.height = ${captureHeight};
       document.body.replaceChildren(canvas);
       const context = canvas.getContext('2d');
       const frames = await Promise.all(${JSON.stringify(recorded)}.map(async data => {
@@ -298,10 +314,10 @@ try {
       });
       return [playback.videoWidth, playback.videoHeight];
     })()`);
-    assert.deepEqual(videoSize, [1440, 1080], 'Chrome can decode the fallback recording');
+    assert.deepEqual(videoSize, [captureWidth, captureHeight], 'Chrome can decode the fallback recording');
     await writeFile(resolve(output, 'factoryiq-walkthrough.webm'), Buffer.from(video, 'base64'));
   }
-  console.log('Passed: three cold loads, baseline, stratification, scenario edits, pilot gates and edits, offline brief download, synthetic model, guided demo, keyboard navigation, all mobile layouts, and loopback-only requests.');
+  console.log('Passed: three cold loads, baseline, stratification, scenario edits, budget and sensitivity, pilot gates and edits, offline brief download, synthetic model, guided demo, keyboard navigation, projector and mobile layouts, and loopback-only requests.');
 } finally {
   socket?.close();
   for (const child of [chrome, server]) child.kill();

@@ -21,3 +21,7 @@
 - Bundle a reproducible snapshot of the existing benchmark for instantaneous offline scoring. Explain contributions on the log-odds scale and compare the rule's training-group risk. The model is illustrative and outside the guided approval flow.
 - Export the current pilot as a standalone printable HTML brief. It records the decision, editable financial assumptions, guardrails, and a separate fixed case projection. There is no report backend or PDF dependency.
 - Keep GitHub Actions read-only. Run Node 24, model provenance, unit and browser regression on main and pull requests. CI never publishes the application or modifies the presenter bundle.
+
+## Portfolio enhancement
+
+Use exhaustive enumeration for the four independent packages. Rank nominal and adverse cases separately. Budget is an upfront limit, assumed throughput is a per-package screen, and qualification uses expected failures before display rounding. Retain in-memory pinned snapshots, and use the pilot evaluator as the source for approval evidence. The factory overview shows rates at fixed volumes.

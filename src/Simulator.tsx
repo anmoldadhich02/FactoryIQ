@@ -28,12 +28,12 @@ export function Simulator({ onPin, pinned }: { onPin: (snapshot: PlanningSnapsho
   }
 
   if (compare) return <>
-    <button type="button" className="secondary view-toggle" onClick={() => setCompare(false)}>Back to scenario presets</button>
+    <button type="button" className="secondary view-toggle" onClick={() => { setCompare(false); requestAnimationFrame(() => document.getElementById('compare-budgets')?.focus()); }}>Back to scenario presets</button>
     <Suspense fallback={<p role="status">Loading portfolio comparison…</p>}><BudgetOptimizer onPin={onPin} pinned={pinned} /></Suspense>
   </>;
   return <>
     <section className="panel">
-      <div className="panel-head"><div><h2>Intervention scenarios</h2><p>Compare against the case line summary of 4.492% at 100,000 units.</p></div><button type="button" className="primary" onClick={() => setCompare(true)}>Compare budgets</button></div>
+      <div className="panel-head"><div><h2>Intervention scenarios</h2><p>Compare against the case line summary of 4.492% at 100,000 units.</p></div><button type="button" className="primary" id="compare-budgets" onClick={() => setCompare(true)}>Compare budgets</button></div>
       <Choices values={choices} current={preset} onChange={choose} label="Scenario preset" />
       <div className="input-grid">
         {lineInputs.map((line, index) => <fieldset key={lines[index].id}><legend>{lines[index].id}</legend>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PlanningSnapshot } from './optimizer';
 import { createRoot } from 'react-dom/client';
 import { Activity, ArrowRight, BrainCircuit, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, Play, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
@@ -63,7 +63,6 @@ function App() {
     setResetVersion(version => version + 1);
     location.hash = 'baseline';
     window.scrollTo(0, 0);
-    requestAnimationFrame(() => pageHeading.current?.focus());
   }
 
   function startGuide() {
@@ -82,11 +81,11 @@ function App() {
       if (next === 'ml') setGuided(false);
       setPage(next);
       window.scrollTo(0, 0);
-      requestAnimationFrame(() => pageHeading.current?.focus());
     }
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
+  useLayoutEffect(() => { pageHeading.current?.focus({ preventScroll: true }); }, [page, resetVersion]);
   useEffect(() => { document.title = pages[page].title + ' · FactoryIQ'; }, [page]);
   const active = pages[page];
   const View = 'view' in active ? active.view : null;

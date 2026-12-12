@@ -4,7 +4,7 @@ const cues = {
   baseline: 'Open with ₹90 lakh per month. Compare 4,500, 4,492 and 4,390 failures, then identify the line table as the scenario baseline.',
   investigate: 'Start at Aggregate, choose Complex, then use Shared mix. Explain why product, supplier and equipment effects need overlapping runs to be distinguished.',
   recommend: 'Ask for diagnostic work and an eligible pilot window. Explain when a reversible setup check, maintenance or a supplier check would be justified.',
-  simulate: 'Compare Line 2 at 3%, Line 2 at 3.5%, and the four-line plan. Explain what ₹32.48 lakh assumes and why it is gross scenario value.',
+  simulate: 'Open Compare budgets. Move from ₹35 lakh to ₹42 lakh, then inspect the 99% adverse case. Show what changes at ₹52 lakh and pin the assumption set for the brief.',
   pilot: 'Show 91 batches per arm. Compare Balanced improvement with Throughput uncertain, then choose Throughput loss to show when the gate stops rollout.',
   rollout: 'Close with ownership, replication and the final three months below 3% at planned output. Ask the panel to approve diagnosis and the pilot window.',
 };

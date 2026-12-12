@@ -62,13 +62,15 @@ export function optimize(input: OptimizerInput) {
   const screened = portfolios.filter(item => item.throughputPassed);
   const nominalQualifiers = screened.filter(item => item.nominal.qualifies);
   const eligible = screened.filter(item => item.inBudget && (item.id === 0 || item.nominal.net! > 0));
-  const bestRate = (a: Portfolio, b: Portfolio) => a.nominal.failures - b.nominal.failures
+  const unitDifference = (a: number, b: number) => Math.abs(a - b) <= strictMargin ? 0 : a - b;
+  const compareNet = (a: number, b: number) => Math.round(a * 100) - Math.round(b * 100);
+  const bestRate = (a: Portfolio, b: Portfolio) => unitDifference(a.nominal.failures, b.nominal.failures)
     || a.nominal.upfront - b.nominal.upfront || a.id - b.id;
   const minimum = [...nominalQualifiers].sort((a, b) => a.nominal.upfront - b.nominal.upfront || bestRate(a, b))[0];
   const maximum = nominalQualifiers.filter(item => item.inBudget)
-    .sort((a, b) => b.nominal.net! - a.nominal.net! || bestRate(a, b))[0];
+    .sort((a, b) => compareNet(b.nominal.net!, a.nominal.net!) || bestRate(a, b))[0];
   const robust = nominalQualifiers.filter(item => item.inBudget && item.adverse.qualifies)
-    .sort((a, b) => b.adverse.headroomUnits - a.adverse.headroomUnits || b.adverse.net! - a.adverse.net!
+    .sort((a, b) => unitDifference(b.adverse.headroomUnits, a.adverse.headroomUnits) || compareNet(b.adverse.net!, a.adverse.net!)
       || a.nominal.upfront - b.nominal.upfront || a.id - b.id)[0];
   const closest = [...eligible].sort(bestRate)[0];
   const spends = [...new Set(screened.filter(item => item.id === 0 || item.nominal.net! > 0 || item.adverse.net! > 0)

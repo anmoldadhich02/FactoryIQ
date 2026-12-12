@@ -35,3 +35,5 @@ Case figures, hypothetical scenarios, and synthetic evidence have separate label
 Run `node scripts/evaluate-synthetic-ml.mjs` from the source checkout for the optional synthetic-only model benchmark. It is separate from the presenter workspace.
 
 Open **Model lab** for the optional synthetic model comparison. In **Pilot**, edit an illustrative batch or finance assumption and select **Download decision brief** for a standalone printable HTML snapshot. The [previous verified bundle](https://github.com/anmoldadhich02/FactoryIQ/raw/a0e35c274cf42f6c19534ad921a5e5ce62b50a1d/FactoryIQ-offline.zip) remains available.
+
+Use **Simulate → Compare budgets** for portfolio ranking, headroom, deterministic stress-testing, and comparison. The **Reset demo** control clears the pinned brief and restores the starting screen. The [pre-optimizer d624ce0 bundle](https://github.com/anmoldadhich02/FactoryIQ/raw/d624ce0bfcf721ec50905fd620b806c03370cb79/FactoryIQ-offline.zip) remains available.
