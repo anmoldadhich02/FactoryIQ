@@ -24,3 +24,11 @@ The six-step presenter flow passed end-to-end on 12 December, including forward/
 ## Optional milestone · Synthetic ML evaluated
 
 Ran the standalone logistic versus rule benchmark twice after core verification. The default-seed results were byte-identical, and a second seed also completed. The experiment uses generated data only, with a time-ordered holdout and explicit coefficient contributions. It is excluded from recommendations and the presenter runtime. See [research](RESEARCH.md) for the measured synthetic results and limitations.
+
+## Release check · Offline presenter bundle
+
+Verified on 12 December 2026 on Apple M2 with 8 GiB RAM. The refreshed production build passed 13 domain tests. Chrome passed the complete workflow from the source build and again from the extracted release with no installed application dependencies and every non-loopback request blocked. The release check covered three cold loads, both Line 2 presets, recommendations, all pilot decisions, all six guide steps, keyboard focus and mobile layout. The local server returned HTTP 200 on port 4173 and served the updated build. Six screenshots and a browser-decodable fallback recording are bundled.
+
+The synthetic throughput-uncertain fixture estimates a ratio of 0.9900 with lower bound 0.9763 and returns RETEST. The throughput-loss fixture estimates 0.9580 and returns STOP. These are fixture computations, not factory measurements.
+
+The presenter rehearsal is still upcoming on 17 December. The final deck’s staged local submission copy was checked. Its upload status was outside the available evidence. Factory rollout, actual benefits and production model validation depend on real records and approved trial results.
