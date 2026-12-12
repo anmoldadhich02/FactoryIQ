@@ -68,3 +68,9 @@ The exact optimizer evaluates 16 portfolios and separates nominal qualification 
 The optional four-line comparison passed after the core checks. It shows the published monthly volume and baseline rate beside the selected modeled rate. The production architecture proposal, reviewer answers, five competitive references, and updated runbook are now in the repository. The current build passed 24 tests and regenerated the synthetic model reference.
 
 The full loopback workflow passed at 1280×720 and 1920×1080, including keyboard sensitivity, the updated gate panel, the pinned HTML brief, and reset. The baseline loaded in 227 ms and 158 ms respectively on the rehearsal hardware. The refreshed nine screenshots and browser-decoded video were captured from the enhanced build. The release archive remains staged separately until extracted-archive and hosted checks pass.
+
+### Portfolio offline release
+
+On 12 December, the complete extracted ZIP workflow passed on Apple M2 with 8 GB, with external requests blocked and no installed app dependencies. It verified cold starts, the budget and keyboard sensitivity interaction, the four-line comparison, illustrative pilot gates, report download and reset. The hosted browser regression initially timed out at Chrome startup. The runner startup was hardened without dropping any test, and the [full GitHub check passed](https://github.com/anmoldadhich02/FactoryIQ/actions/runs/48987971151). Runtime assets and fallback media in the published ZIP match the extracted test build. The original d624ce0 download remains available and its remote SHA-256 matches the original Git object.
+
+The production architecture remains a proposal. Real savings, deployment authorization, and the 17 December presenter rehearsal remain outside the verified software outcome.
