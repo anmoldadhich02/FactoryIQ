@@ -4,7 +4,7 @@ An offline manufacturing quality decision workspace for Ericsson NextGen Innovat
 
 ## Run the frozen demo
 
-Use Node.js 24. In the extracted offline bundle or built project, run:
+Download the [prebuilt offline bundle](https://github.com/anmoldadhich02/FactoryIQ/raw/refs/heads/main/FactoryIQ-offline.zip) and extract it. With Node.js 24, run this from the extracted bundle or built project:
 
 ```sh
 npm start
