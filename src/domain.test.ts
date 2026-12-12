@@ -133,6 +133,19 @@ describe('cluster pilot', () => {
     expect(evaluatePilot({ ...standard, finance: { ...standard.finance, eligibleUnits: 0 } }).decision).toBe('RETEST');
   });
 
+  it('requires the known-good bound even when total throughput clears its floor', () => {
+    const pairs = Array.from({ length: 91 }, (_, index) => ({
+      control: { produced: 100, inspected: 100, failures: 8, scheduledMinutes: 60 },
+      treatment: { produced: 100, inspected: 100, failures: index ? 3 : 99, scheduledMinutes: 60 },
+    }));
+    const result = evaluatePilot({ ...outcomes['Balanced improvement'], pairs });
+    expect(result.stats!.low).toBeGreaterThan(0);
+    expect(result.totalThroughput!.low).toBeCloseTo(1);
+    expect(result.throughput!.estimate).toBeGreaterThan(0.98);
+    expect(result.throughput!.low).toBeLessThan(0.98);
+    expect(result.decision).toBe('RETEST');
+  });
+
   it('can distinguish good and total output within the same pairs', () => {
     const result = evaluatePilot(outcomes['Throughput loss']);
     expect(result.totalThroughput!.estimate).toBeLessThan(0.98);

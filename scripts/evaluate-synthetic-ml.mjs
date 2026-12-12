@@ -1,5 +1,9 @@
-// Synthetic feasibility experiment. No input files, network, or runtime application dependency.
-const seed = Number(process.argv[2] ?? 1907);
+// Synthetic feasibility experiment. No network or runtime application dependency.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const verify = process.argv[2] === '--verify';
+const seed = Number(verify ? 1907 : process.argv[2] ?? 1907);
 if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
   throw new Error('Provide an unsigned 32-bit integer seed.');
 }
@@ -66,7 +70,7 @@ function evaluate(score) {
 }
 
 const example = [1, 1, 1, 0.4];
-console.log(JSON.stringify({
+const report = {
   source: 'SYNTHETIC ONLY · seeded feasibility benchmark · no factory performance evidence',
   seed,
   training: { periods: '1–8', records: train.length },
@@ -79,4 +83,13 @@ console.log(JSON.stringify({
     probability: sigmoid(logit(weights, example)),
     logOddsContributions: Object.fromEntries(featureNames.map((name, index) => [name, weights[index] * example[index]])),
   },
-}, null, 2));
+};
+if (verify) {
+  const saved = JSON.parse(readFileSync(new URL('../src/synthetic-model.json', import.meta.url), 'utf8'));
+  // Tolerate small cross-platform math variance without permitting shape or provenance changes.
+  const normalize = (_, value) => typeof value === 'number' ? Math.round(value * 1e9) / 1e9 : value;
+  assert.equal(JSON.stringify(report, normalize), JSON.stringify(saved, normalize));
+  console.log('Verified the bundled synthetic benchmark against the training script.');
+} else {
+  console.log(JSON.stringify(report, null, 2));
+}

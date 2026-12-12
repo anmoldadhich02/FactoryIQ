@@ -33,3 +33,5 @@ The browser check uses local Google Chrome on macOS. Set `FACTORYIQ_CHROME` for 
 Case figures, hypothetical scenarios, and synthetic evidence have separate labels. Use the final PowerPoint as the primary material for the panel. The case analysis records how the app was reconciled with the local Ericsson ZIP copy and speaker notes.
 
 Run `node scripts/evaluate-synthetic-ml.mjs` from the source checkout for the optional synthetic-only model benchmark. It is separate from the presenter workspace.
+
+Open **Model lab** for the optional synthetic model comparison. In **Pilot**, edit an illustrative batch or finance assumption and select **Download decision brief** for a standalone printable HTML snapshot. The [previous verified bundle](https://github.com/anmoldadhich02/FactoryIQ/raw/a0e35c274cf42f6c19534ad921a5e5ce62b50a1d/FactoryIQ-offline.zip) remains available.

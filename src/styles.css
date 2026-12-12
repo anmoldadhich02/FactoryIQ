@@ -185,3 +185,17 @@ button:disabled { cursor: default; opacity: .62; }
 .check-field { display: flex; align-items: center; gap: 6px; color: #253c55; font-weight: 650; font-size: 13px; }
 .check-field input { accent-color: var(--blue); height: 17px; width: 17px; }
 .risk-up { color: #7e430d; font-weight: 650; }
+
+.decision[class*="decision-"] { padding: 10px 12px; border: 1px solid var(--border); border-left-width: 4px; border-radius: 7px; }
+.decision.decision-green { border-left-color: #287250; background: #f1f9f4; }
+.decision.decision-amber { border-left-color: #b47438; background: #fcf7ef; }
+.decision.decision-red { border-left-color: #ad4b4b; background: #fdf2f0; }
+.pilot-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 13px; }
+.pilot-actions .text-link { margin-top: 0; }
+.download-button { display: inline-flex; align-items: center; gap: 6px; }
+
+.metric strong, .facts dd, .comparison-label b { font-variant-numeric: tabular-nums; }
+.table-scroll th { overflow-wrap: normal; }
+@media (min-width: 721px) {
+  .sidebar nav a[href="#ml"] { margin-top: 8px; border-top-color: #31485f; }
+}

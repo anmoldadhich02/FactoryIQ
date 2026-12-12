@@ -144,6 +144,9 @@ try {
 
   await click('nav a', 'Pilot');
   await has('9,100');
+  await click('button', 'Jump to evaluation');
+  assert.equal(await evaluate("document.activeElement?.querySelector('h2')?.textContent"), 'Evaluate illustrative outcomes');
+  await evaluate('window.scrollTo(0, 0)');
   await has('SCALE');
   await click('summary', 'Edit illustrative batches, checks and costs');
   await evaluate(`(() => {
@@ -164,6 +167,12 @@ try {
   await has('STOP');
   await has('The observed total-units-per-hour loss exceeds');
   await capture('05-pilot-throughput-stop');
+  await send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profile });
+  await click('button', 'Download decision brief');
+  await until(async () => {
+    const report = await readFile(resolve(profile, 'FactoryIQ-executive-decision.html'), 'utf8').catch(() => '');
+    return report.includes('<strong>STOP</strong>') && report.includes('Good output ratio');
+  }, 'the actual downloaded executive brief');
   await evaluate("document.querySelector('nav a[href=\"#rollout\"]').focus()");
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -198,10 +207,16 @@ try {
   await capture('07-explainable-model');
 
   await viewport(390, 844);
-  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'The mobile rollout view fits its viewport');
-  await click('nav a', 'Baseline');
-  await has('4,390');
-  assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, 'The mobile baseline fits its viewport');
+  for (const [label, heading] of [
+    ['Baseline', 'Production baseline'], ['Investigate', 'Investigate Line 2'],
+    ['Recommend', 'Recommended action'], ['Simulate', 'Scenario simulator'],
+    ['Pilot', 'Controlled pilot'], ['Rollout', 'Rollout and monitoring'], ['Model lab', 'Explainable model lab'],
+  ]) {
+    await click('nav a', label);
+    await has(heading);
+    await until(async () => !(await evaluate("document.querySelector('main [role=status]') !== null")), label + ' content');
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true, label + ' fits the mobile viewport');
+  }
   for (let start = 0; start < 2; start++) {
     await send('Page.navigate', { url: 'about:blank' });
     await until(async () => await evaluate("location.href === 'about:blank'"), 'the blank page');
@@ -254,7 +269,7 @@ try {
     assert.deepEqual(videoSize, [1440, 1080], 'Chrome can decode the fallback recording');
     await writeFile(resolve(output, 'factoryiq-walkthrough.webm'), Buffer.from(video, 'base64'));
   }
-  console.log('Passed: three cold loads, baseline, stratification, scenario edits, all pilot decisions, guided demo, keyboard navigation, rollout, mobile layout, and loopback-only requests.');
+  console.log('Passed: three cold loads, baseline, stratification, scenario edits, pilot gates and edits, offline brief download, synthetic model, guided demo, keyboard navigation, all mobile layouts, and loopback-only requests.');
 } finally {
   socket?.close();
   for (const child of [chrome, server]) child.kill();

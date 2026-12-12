@@ -10,7 +10,9 @@ Open the local release and select **Start guided demo**. Use the six steps to fo
 2. **Investigate · 2 min.** Reveal the synthetic reversal from Aggregate to Complex, then choose Shared mix. Explain why missing overlap prevents attribution to Line 2, Supplier B, or a machine.
 3. **Recommend · 1 min.** Request diagnostic work and an eligible production window. Show why the recipe check depends on a traceable changeover problem.
 4. **Simulate · 2 min.** Compare Line 2 at 3% (plant 3.484%) and 3.5% (plant 3.604%), then open the four-line plan (2.868% and ₹32.48 lakh gross).
-5. **Pilot · 3 min.** Show 91 batches per arm. Move from Balanced improvement to Throughput uncertain even though estimated throughput is acceptable, then to Throughput loss. The lower confidence bound must exceed 0.98.
+5. **Pilot · 3 min.** Show 91 batches per arm. Move from Balanced improvement to Throughput uncertain even though estimated throughput is acceptable, then to Throughput loss. Both throughput lower confidence bounds must exceed 0.98. On request, edit one pair’s coverage or export the decision brief.
 6. **Rollout · 1 min.** Ask for diagnosis and the pilot window. Withhold wider spending until verification and require below 3% in each of the final three complete months at planned output.
 
-Allow up to seven additional minutes for drill-downs in the 30-minute slot and preserve twelve minutes for discussion, adjusting to panel direction. On 17 December, rehearse with Wi-Fi off. Keep the final deck, all six screenshots and the local recording available if the live demo is unavailable. The deck already carries its AI-use disclosure.
+Allow up to seven additional minutes for drill-downs in the 30-minute slot and preserve twelve minutes for discussion, adjusting to panel direction. On 17 December, rehearse with Wi-Fi off. Keep the final deck, the fallback screenshots and the local recording available if the live demo is unavailable. The deck already carries its AI-use disclosure.
+
+Use the optional Model lab during Q&A. Change the setup exception flag, explain the log-odds contributions, and compare the rule’s group risk. Keep synthetic performance separate from the case and the pilot.

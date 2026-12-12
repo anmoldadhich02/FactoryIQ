@@ -44,3 +44,13 @@ Fifteen tests passed at the milestone, along with the production build and the f
 ### Explainable ML milestone
 
 The optional Model lab reproduces the committed benchmark, including the default 29.25% synthetic-unit score, individual log-odds contributions, the simple-rule threshold and group risk, and held-out average precision and Brier loss. The generated model artifact matched a fresh CLI run byte for byte. Seventeen tests, build and Chrome interaction passed at the milestone. The core route remains six steps.
+
+### Decision brief and presentation review
+
+Nineteen tests passed. Chrome verified a real download containing the current STOP decision and both throughput measures, and verified all seven routes at 390 pixels. Desktop screenshots were visually reviewed. The review added direct pilot-decision navigation, an outcome-colored banner, visible baseline bar values, and tabular numerals while keeping the existing app shell and six-step guide.
+
+### Competitive release
+
+Verified on Apple M2 with 8 GiB of memory on 12 December. The production build, 19 domain tests, regenerated model check, and the enhanced Chrome flow passed. Chrome downloaded the executive brief, changed pilot coverage and recovered the preset, exercised both throughput checks, visited all seven mobile layouts and cold-loaded the app three times. The same workflow passed with external requests blocked from an extracted ZIP containing no installed application dependencies. The seven screenshots and decoded fallback walkthrough are in the bundle. The original bundle remains available from the prior Git commit.
+
+The GitHub workflow runs the existing checks, with read-only repository access and no deployment step. Factory approvals, real pilot data and the 17 December presenter rehearsal are still required.

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowDownRight, ArrowRight, Info } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { caseDataset, caseFacts, products, syntheticDataset } from './data';
 import { educationalComparison, expectedFailures, lineFailures, lineSummary, sharedProductMix, sources } from './calculations';
 import { Choices, Metric, Note, Tag, number, percent, rupees } from './ui';
@@ -19,12 +19,13 @@ export function Baseline() {
       <section className="panel">
         <div className="panel-head"><div><h2>Where failures concentrate</h2><p>Monthly failures implied by each line’s reported rate</p></div><Tag>Line summary</Tag></div>
         <div className="chart" aria-hidden="true">
-          <ResponsiveContainer width="100%" height="100%"><BarChart data={pareto} margin={{ top: 12, right: 12, left: -9, bottom: 0 }}>
+          <ResponsiveContainer width="100%" height="100%"><BarChart data={pareto} margin={{ top: 24, right: 12, left: -9, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="#e7edf4" />
             <XAxis dataKey="id" axisLine={false} tickLine={false} tick={{ fill: '#526279', fontSize: 12 }} />
             <YAxis axisLine={false} tickLine={false} tick={{ fill: '#526279', fontSize: 12 }} tickFormatter={number} />
             <Tooltip cursor={{ fill: '#eef3f9' }} formatter={(value: number) => [number(value), 'Implied failures']} />
             <Bar dataKey="failures" maxBarSize={62} radius={[5, 5, 0, 0]} isAnimationActive={false}>
+              <LabelList dataKey="failures" position="top" fill="#263d55" fontSize={12} formatter={(value: unknown) => number(Number(value))} />
               {pareto.map(row => <Cell key={row.id} fill={row.id === 'Line 2' ? '#c47c2c' : '#315d85'} />)}
             </Bar>
           </BarChart></ResponsiveContainer>
@@ -74,7 +75,7 @@ export function Investigation() {
         <input type="range" min="0" max="100" value={complexShare} onChange={event => setComplexShare(event.currentTarget.valueAsNumber)} />
         <span className="fine">The remaining {100 - complexShare}% is Standard.</span>
       </label>}
-      <div className="comparison" aria-live="polite">{compared.map((row, index) => {
+      <div className="comparison" aria-label="Defect rate. Bars share a 0 to 15 percent scale." aria-live="polite">{compared.map((row, index) => {
         const rate = shared ? standardized?.[index] ?? null : row.rate;
         return <div key={index}>
           <div className="comparison-label"><b>{index ? 'Other lines' : 'Line 2'}</b><b>{percent(rate)}</b></div>

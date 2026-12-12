@@ -99,7 +99,8 @@ export function evaluatePilot(outcome: PilotOutcome) {
   const validFinance = Number.isSafeInteger(eligibleUnits) && eligibleUnits > 0
     && Number.isFinite(valuePerAvoided) && valuePerAvoided >= 0
     && Number.isFinite(monthlyCost) && monthlyCost >= 0;
-  const gross = stats && validFinance ? stats.effect / 100 * eligibleUnits * valuePerAvoided : null;
+  const projectedGross = stats && validFinance ? stats.effect / 100 * eligibleUnits * valuePerAvoided : Number.NaN;
+  const gross = Number.isFinite(projectedGross) ? projectedGross : null;
   const net = gross === null ? null : gross - monthlyCost;
   const result = (decision: 'SCALE' | 'RETEST' | 'STOP', reason: string) => ({
     decision, reason, stats, throughput, totalThroughput, coverage, gross,
