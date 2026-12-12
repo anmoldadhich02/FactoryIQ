@@ -113,9 +113,19 @@ try {
   await click('button', 'Complex');
   await has('12.0%');
   await has('The same-product comparison reverses the ranking');
+  await click('button', 'Shared mix');
+  await has('Both groups now use the same product mix');
+  await has('5.5%');
+  await has('7.0%');
   await capture('02-product-comparison');
+  await click('nav a', 'Recommend');
+  await has('Approve diagnosis and reserve a Line 2 pilot window');
+  await has('₹17.76 lakh');
+  await has('₹20.16 lakh');
+  await has('₹32.48 lakh');
+  await capture('03-recommended-action');
 
-  await click('nav a', 'Simulate');
+  await click('a', 'Compare and edit the scenarios');
   await click('button', 'Line 2 at 3%');
   await has('3.484%');
   await has('₹20.16 lakh');
@@ -124,7 +134,7 @@ try {
   await click('button', 'Four-line plan');
   await has('2.868%');
   await has('₹32.48 lakh');
-  await capture('03-four-line-scenario');
+  await capture('04-four-line-scenario');
   await evaluate(`(() => {
     const input = document.querySelector('fieldset input');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '0');
@@ -142,7 +152,7 @@ try {
   await click('button', 'Throughput loss');
   await has('STOP');
   await has('The observed good-units-per-hour loss exceeds');
-  await capture('04-pilot-throughput-stop');
+  await capture('05-pilot-throughput-stop');
   await evaluate("document.querySelector('nav a[href=\"#rollout\"]').focus()");
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });

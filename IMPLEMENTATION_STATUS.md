@@ -12,3 +12,7 @@ The final deck was identified by the deck inside the local Ericsson submission Z
 ## Milestone 1 · Pilot and financial correctness
 
 Verified on 12 December. The simulator includes both Line 2 targets with their independently checked gross projections. Pilot throughput uses paired scheduled-minute exposures and a strict lower 95% bound above 0.98. An attractive point estimate with a lower bound below the floor returns RETEST, and a loss beyond tolerance returns STOP. Twelve domain tests, the production build, and the updated loopback-only Chrome flow passed.
+
+## Milestone 2 · Investigation and recommendations
+
+Verified on 12 December. The investigation can compare the aggregate, individual products and a movable common mix with synthetic labels and evidence gaps. Recommend links observed failure concentration to a conditional setup check, possible alternative leads, three case-derived financial projections and the required approval evidence. The rollout screen now states the final-three-month rule. Thirteen domain tests, the production build and the browser path through Recommend passed.

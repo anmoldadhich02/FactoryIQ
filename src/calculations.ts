@@ -69,3 +69,14 @@ export function educationalComparison(group: 'Aggregate' | 'Standard' | 'Complex
     return { ...counts, rate: defectRate(counts.failures, counts.inspected) };
   });
 }
+
+export function sharedProductMix(complexShare: number) {
+  if (!Number.isFinite(complexShare) || complexShare < 0 || complexShare > 100) return null;
+  const weight = complexShare / 100;
+  const standard = educationalComparison('Standard');
+  const complex = educationalComparison('Complex');
+  return standard.map((group, index) => {
+    const complexRate = complex[index].rate;
+    return group.rate === null || complexRate === null ? null : (1 - weight) * group.rate + weight * complexRate;
+  });
+}

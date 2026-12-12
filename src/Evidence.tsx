@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowDownRight, ArrowRight, Info } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { caseDataset, caseFacts, products, syntheticDataset } from './data';
-import { educationalComparison, expectedFailures, lineFailures, lineSummary, sources } from './calculations';
+import { educationalComparison, expectedFailures, lineFailures, lineSummary, sharedProductMix, sources } from './calculations';
 import { Choices, Metric, Note, Tag, number, percent, rupees } from './ui';
 
 export function Baseline() {
@@ -51,11 +51,14 @@ export function Baseline() {
   </>;
 }
 
-const comparisons = ['Aggregate', 'Standard', 'Complex'] as const;
+const comparisons = ['Aggregate', 'Standard', 'Complex', 'Shared mix'] as const;
 
 export function Investigation() {
   const [group, setGroup] = useState<typeof comparisons[number]>('Aggregate');
-  const compared = educationalComparison(group);
+  const [complexShare, setComplexShare] = useState(50);
+  const shared = group === 'Shared mix';
+  const compared = educationalComparison(shared ? 'Aggregate' : group);
+  const standardized = sharedProductMix(complexShare);
   return <>
     <div className="metrics">
       <Metric title="Line 2 defect rate" value="7.2%" detail="Highest reported line rate" accent />
@@ -66,13 +69,23 @@ export function Investigation() {
     <section className="panel">
       <div className="panel-head"><div><h2>Compare like products</h2><p>Explore how the mix of products can reverse a line ranking.</p></div><Tag tone="amber">{syntheticDataset.label}</Tag></div>
       <Choices values={comparisons} current={group} onChange={setGroup} label="Synthetic product comparison" />
-      <div className="comparison" aria-live="polite">{compared.map((row, index) => <div key={index}>
-        <div className="comparison-label"><b>{index ? 'Other lines' : 'Line 2'}</b><b>{percent(row.rate)}</b></div>
-        <div className="track"><div className={index ? 'bar peer' : 'bar'} style={{ width: ((row.rate ?? 0) / 15 * 100) + '%' }} /></div>
-        <small>{number(row.failures)} failures / {number(row.inspected)} inspected</small>
-      </div>)}</div>
-      <Note title={group === 'Aggregate' ? 'The aggregate ranking flags Line 2' : 'The same-product comparison reverses the ranking'}>
-        {group === 'Aggregate' ? 'Select Standard or Complex. In this example, Line 2 runs more of the higher-defect product.' : 'This example illustrates confounding. In the case study, line-by-product inspection counts are needed to make this comparison.'}
+      {shared && <label className="mix-slider">
+        <span>Complex share applied to both groups <output>{complexShare}%</output></span>
+        <input type="range" min="0" max="100" value={complexShare} onChange={event => setComplexShare(event.currentTarget.valueAsNumber)} />
+        <span className="fine">The remaining {100 - complexShare}% is Standard.</span>
+      </label>}
+      <div className="comparison" aria-live="polite">{compared.map((row, index) => {
+        const rate = shared ? standardized?.[index] ?? null : row.rate;
+        return <div key={index}>
+          <div className="comparison-label"><b>{index ? 'Other lines' : 'Line 2'}</b><b>{percent(rate)}</b></div>
+          <div className="track"><div className={index ? 'bar peer' : 'bar'} style={{ width: ((rate ?? 0) / 15 * 100) + '%' }} /></div>
+          <small>{shared ? 'Weighted from the same product shares' : number(row.failures) + ' failures / ' + number(row.inspected) + ' inspected'}</small>
+        </div>;
+      })}</div>
+      <Note title={shared ? 'Both groups now use the same product mix' : group === 'Aggregate' ? 'The aggregate ranking flags Line 2' : 'The same-product comparison reverses the ranking'}>
+        {shared ? 'Changing the common mix changes both expected rates. A real comparison needs line-by-product inspection counts and sufficient overlap. Balancing product mix alone does not isolate equipment or supplier effects.'
+          : group === 'Aggregate' ? 'Select Standard, Complex or Shared mix. In this example, Line 2 runs more of the higher-defect product.'
+          : 'This example illustrates confounding. In the case study, line-by-product inspection counts are needed to make this comparison.'}
       </Note>
     </section>
     <div className="split even">
@@ -94,7 +107,7 @@ export function Investigation() {
       <li><b>Locate recurring defects.</b> Rank defect types by count and cost with inspected denominators.</li>
       <li><b>Compare overlapping groups.</b> Start with line × product × supplier, then examine machine, shift, time, and sensor patterns.</li>
       <li><b>Test a specific action.</b> Use matched batches to evaluate additional machine setup verification.</li></ol>
-      <a className="text-link" href="#pilot">Open the pilot plan <ArrowRight size={16} /></a>
+      <a className="text-link" href="#recommend">Review the recommended action <ArrowRight size={16} /></a>
     </section>
   </>;
 }

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, ScanLine, SlidersHorizontal } from 'lucide-react';
+import { Activity, ArrowRight, ChartNoAxesColumnIncreasing, ClipboardCheck, Factory, FlaskConical, ScanLine, Signpost, SlidersHorizontal } from 'lucide-react';
 import { Simulator } from './Simulator';
 import { Pilot } from './PilotView';
+import { Recommendations } from './Recommendations';
 import { rollout } from './data';
 import { Note, Tag } from './ui';
 import './styles.css';
@@ -29,6 +30,7 @@ function Rollout() {
 const pages = {
   baseline: { label: 'Baseline', title: 'Production baseline', description: 'Understand the monthly cost of defects and reconcile the published figures.', icon: ChartNoAxesColumnIncreasing, view: Baseline },
   investigate: { label: 'Investigate', title: 'Investigate Line 2', description: 'Prioritize the largest source of failures and examine how product mix can affect the comparison.', icon: ScanLine, view: Investigation },
+  recommend: { label: 'Recommend', title: 'Recommended action', description: 'Choose the next reversible step and the evidence needed to justify wider investment.', icon: Signpost, view: Recommendations },
   simulate: { label: 'Simulate', title: 'Scenario simulator', description: 'Compare intervention targets, projected savings and production volume.', icon: SlidersHorizontal, view: Simulator },
   pilot: { label: 'Pilot', title: 'Controlled pilot', description: 'Size a batch experiment and apply quality, throughput and financial decision rules.', icon: FlaskConical, view: Pilot },
   rollout: { label: 'Rollout', title: 'Rollout and monitoring', description: 'Turn pilot evidence into an operating plan with clear owners and review gates.', icon: ClipboardCheck, view: Rollout },

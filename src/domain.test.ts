@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { caseFacts } from './data';
-import { educationalComparison, lineFailures, presets, productFailures, scenario, sources } from './calculations';
+import { educationalComparison, lineFailures, presets, productFailures, scenario, sharedProductMix, sources } from './calculations';
 import { defaultDesign, evaluatePilot, outcomes, powerPlan } from './pilot';
 
 const evaluate = (lines = presets['Four-line plan'](), monthlyCost = 0, setupCost = 0) =>
@@ -14,6 +14,13 @@ describe('case reconciliation', () => {
     expect(sources.map(source => source.cost)).toEqual([9000000, 8984000, 8780000]);
     expect(sources.map(source => source.difference)).toEqual([0, -8, -110]);
     expect(sources[0].cost - 3000 * caseFacts.costPerFailure).toBe(3000000);
+  });
+
+  it('applies identical product weights to both synthetic groups', () => {
+    expect(sharedProductMix(50)).toEqual([5.5, 7]);
+    expect(sharedProductMix(0)).toEqual([1, 2]);
+    expect(sharedProductMix(100)).toEqual([10, 12]);
+    expect(sharedProductMix(-1)).toBeNull();
   });
 
   it('illustrates an aggregate ranking reversal using denominators', () => {
