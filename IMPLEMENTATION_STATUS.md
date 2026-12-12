@@ -1,14 +1,10 @@
 # Implementation status
 
-| Phase | Status | Evidence |
-| --- | --- | --- |
-| Evidence and scope | Complete | Original case screenshots, FactoryIQ brief, and official invitation reviewed. Independently checked the baseline, scenario projections, and pilot sizing. |
-| Baseline and simulator | Complete | Frozen build reconciles all three sources and supports baseline, Line 2 only, four-line, and editable custom scenarios. |
-| Investigation | Complete | The Line 2 review includes reported conditions, product denominators, a labelled confounding example, and the analysis order for real records. |
-| Controlled pilot | Complete | Editable planning assumptions and deterministic paired fixtures cover SCALE, RETEST, and a STOP for throughput loss despite improved quality. |
-| Rollout and offline build | Complete | Twelve-month rollout, owner gates, local screenshot sequence, and a browser-decodable WebM walkthrough. |
-| Presentation preparation | Materials ready | Core and extended run plans, invitation details, AI-use note, and reviewer practice. The presenter rehearsal and event are still upcoming. |
+## Bounded review of 61fbf4d
 
-Verification on 12 December 2026: 11 automated tests passed, the production build completed, and three Chrome walkthroughs passed on the local environment with non-loopback requests blocked. The browser checks covered fresh starts, scenario changes, all decision states, keyboard navigation, and mobile layout.
+- **Complete against the original plan** — case-source reconciliation, baseline, single-product synthetic comparison, four-line and editable scenarios, paired quality inference, illustrative decisions, and the rollout roadmap.
+- **Partial after PowerPoint reconciliation** — the app only offered a 3.5% Line 2 preset and compared throughput with a point threshold. The submitted-deck candidate explicitly includes a 3% Line 2 case and a throughput lower confidence bound above 0.98. Existing investigation identifies plausible confounders but lacks a common-mix comparison and an actionable recommendation handoff.
+- **Pending** — decision intelligence, the guided lifecycle, the enhanced release check and the conditional synthetic ML feasibility evaluation.
+- **Verified on 12 December** — 11 existing unit tests, the existing packaged ZIP integrity, and the existing Chrome workflow with external requests blocked. The workspace host reports Apple M2 and 8 GiB of memory. Git has no remote and no service listened on port 4173 at inspection. The verified deployment is the shipped local archive.
 
-The submitted deck and speaker notes have not been supplied. Actual unit-level records, real pilot evidence, and approved production operating thresholds are unavailable. CSV ingestion, production SPC, and predictive ML remain deferred.
+The final deck was identified by the deck inside the local Ericsson submission ZIP and matching checksums of the copies in Downloads. The review covers six main slides, two appendices, and their speaker notes. No factory unit records, field measurements, or real pilot outcomes were available.
