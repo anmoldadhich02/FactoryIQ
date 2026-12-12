@@ -1,6 +1,6 @@
 # FactoryIQ
 
-An offline manufacturing quality decision workspace for Ericsson NextGen Innovate Case Study 5. The flow covers the published baseline, Line 2 investigation, intervention scenarios, a controlled pilot, and a proposed rollout.
+An offline manufacturing quality decision workspace for Ericsson NextGen Innovate Case Study 5. Select Start guided demo to follow the published baseline, Line 2 investigation, recommendation, financial scenarios, controlled pilot and rollout.
 
 ## Run the frozen demo
 
@@ -30,4 +30,6 @@ The browser check uses local Google Chrome on macOS. Set `FACTORYIQ_CHROME` for 
 - [Verified business calculations](CASE_STUDY_ANALYSIS.md)
 - [Implementation roadmap](MASTER_PLAN.md) and [verification status](IMPLEMENTATION_STATUS.md)
 
-Case figures, hypothetical scenarios, and synthetic evidence have separate labels. Use the submitted presentation as the primary material for the panel. The case brief quotes proposed slide content, and the actual submitted deck and its speaker notes have yet to be compared with the demo.
+Case figures, hypothetical scenarios, and synthetic evidence have separate labels. Use the final PowerPoint as the primary material for the panel. The case analysis records how the app was reconciled with the local Ericsson ZIP copy and speaker notes.
+
+Run `node scripts/evaluate-synthetic-ml.mjs` from the source checkout for the optional synthetic-only model benchmark. It is separate from the presenter workspace.

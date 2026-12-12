@@ -20,3 +20,7 @@ Verified on 12 December. The investigation can compare the aggregate, individual
 ## Milestone 3 · Guided demo
 
 The six-step presenter flow passed end-to-end on 12 December, including forward/back navigation, finish and focus restoration without network services. The application now uses the deck's rollout owners and exact final-three-month success measure. The runbook follows the same route and includes the new throughput distinction.
+
+## Optional milestone · Synthetic ML evaluated
+
+Ran the standalone logistic versus rule benchmark twice after core verification. The default-seed results were byte-identical, and a second seed also completed. The experiment uses generated data only, with a time-ordered holdout and explicit coefficient contributions. It is excluded from recommendations and the presenter runtime. See [research](RESEARCH.md) for the measured synthetic results and limitations.

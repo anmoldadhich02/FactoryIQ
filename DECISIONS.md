@@ -12,3 +12,4 @@
 - Retain the local stack. Introduce no remote services for recommendation, guidance or feasibility analysis.
 - Recommendations are transparent rules anchored to the deck and reusable scenario calculations. Show potential gross value for the allocation scenarios and keep it separate from the unmeasured setup-check effect. Use common-mix reweighting only on the synthetic cells.
 - The guided mode reuses the six working screens and passes through document hash navigation. This keeps the working calculations, source labels and keyboard behavior in one implementation.
+- Keep the optional trained logistic benchmark as a standalone seeded synthetic script. The generator and holdout demonstrate reproducibility and model explanations. Neither scores nor coefficients enter the app or its decision gates.
