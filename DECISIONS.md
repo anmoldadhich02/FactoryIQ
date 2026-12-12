@@ -13,3 +13,8 @@
 - Recommendations are transparent rules anchored to the deck and reusable scenario calculations. Show potential gross value for the allocation scenarios and keep it separate from the unmeasured setup-check effect. Use common-mix reweighting only on the synthetic cells.
 - The guided mode reuses the six working screens and passes through document hash navigation. This keeps the working calculations, source labels and keyboard behavior in one implementation.
 - Keep the optional trained logistic benchmark as a standalone seeded synthetic script. The generator and holdout demonstrate reproducibility and model explanations. Neither scores nor coefficients enter the app or its decision gates.
+
+## Competitive enhancement
+
+- Slide 5 says units per scheduled hour. Treat total produced units as that endpoint and retain the already agreed good-unit endpoint. Require both lower 95% bounds above 0.98. Include setup and delays in both denominators. In the illustrative protocol, 100% first-inspection coverage is required so the known-good metric has a complete batch denominator. Safety and severity require separate confirmation. Missing production, inspection, exposure, financial, or assignment records preclude SCALE.
+- Keep the approved illustrative sample separate from the power calculator. Editing rows preserves their synthetic provenance. Use the paired quality point estimate to project avoided-failure value for eligible monthly units, less incremental monthly cost. This is a sensitivity calculation for the pilot cohort.

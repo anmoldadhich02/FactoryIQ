@@ -84,7 +84,7 @@ describe('cluster pilot', () => {
   });
 
   it('pairs cluster rates and uses a paired t interval on a hand-checkable fixture', () => {
-    const pairs = [2, 4, 6].map(failures => ({ control: { inspected: 100, scheduledMinutes: 50, failures }, treatment: { inspected: 100, scheduledMinutes: 50, failures: 0 } }));
+    const pairs = [2, 4, 6].map(failures => ({ control: { produced: 100, inspected: 100, scheduledMinutes: 50, failures }, treatment: { produced: 100, inspected: 100, scheduledMinutes: 50, failures: 0 } }));
     const result = evaluatePilot({ ...outcomes['Balanced improvement'], pairs });
     expect(result.stats?.effect).toBe(4);
     expect(result.stats?.low).toBeCloseTo(4 - 4.303 * 2 / Math.sqrt(3), 8);
@@ -94,19 +94,18 @@ describe('cluster pilot', () => {
 
   it('requires the throughput lower bound to strictly exceed 0.98', () => {
     const uncertain = evaluatePilot(outcomes['Throughput uncertain']);
-    expect(uncertain.throughput?.estimate).toBeCloseTo(0.99);
-    expect(uncertain.throughput!.low).toBeLessThan(0.98);
+    expect(uncertain.totalThroughput?.estimate).toBeCloseTo(0.99);
+    expect(uncertain.totalThroughput!.low).toBeLessThan(0.98);
     expect(uncertain.stats!.low).toBeGreaterThan(0);
     expect(uncertain.decision).toBe('RETEST');
 
     const fixture = outcomes['Balanced improvement'];
     const withRatio = (ratio: number) => fixture.pairs.map(pair => ({
       ...pair,
-      treatment: { ...pair.treatment, scheduledMinutes: (50 - pair.treatment.failures) * pair.control.scheduledMinutes
-        / ((50 - pair.control.failures) * ratio) },
+      treatment: { ...pair.treatment, scheduledMinutes: pair.control.scheduledMinutes / ratio },
     }));
     const equal = evaluatePilot({ ...fixture, pairs: withRatio(0.98) });
-    expect(equal.throughput?.low).toBeCloseTo(0.98, 10);
+    expect(equal.totalThroughput?.low).toBeCloseTo(0.98, 10);
     expect(equal.decision).toBe('RETEST');
     expect(evaluatePilot({ ...fixture, pairs: withRatio(0.981) }).decision).toBe('SCALE');
   });
@@ -114,11 +113,31 @@ describe('cluster pilot', () => {
   it('blocks rollout when batches are incomplete or unequal, or operational checks fail', () => {
     const outcome = outcomes['Balanced improvement'];
     expect(evaluatePilot({ ...outcome, pairs: [] }).decision).toBe('RETEST');
-    const malformed = [...outcome.pairs, { control: { inspected: 50, scheduledMinutes: 50, failures: 1 }, treatment: { inspected: 40, scheduledMinutes: 50, failures: 1 } }];
+    const malformed = [...outcome.pairs, { control: { produced: 50, inspected: 50, scheduledMinutes: 50, failures: 1 }, treatment: { produced: 40, inspected: 40, scheduledMinutes: 50, failures: 1 } }];
     expect(evaluatePilot({ ...outcome, pairs: malformed }).stats).toBeNull();
-    expect(evaluatePilot({ ...outcome, guardrailsPassed: false }).decision).toBe('STOP');
-    expect(evaluatePilot({ ...outcome, monthlyNet: 0 }).decision).toBe('STOP');
+    expect(evaluatePilot({ ...outcome, safety: 'fail' }).decision).toBe('STOP');
+    expect(evaluatePilot({ ...outcome, finance: { ...outcome.finance, monthlyCost: 99999999 } }).decision).toBe('STOP');
     const missingExposure = outcome.pairs.map(pair => ({ ...pair, treatment: { ...pair.treatment, scheduledMinutes: 0 } }));
     expect(evaluatePilot({ ...outcome, pairs: missingExposure }).decision).toBe('RETEST');
   });
+  it('blocks SCALE for coverage, pending checks, invalid finance, and too few pairs', () => {
+    const standard = outcomes['Balanced improvement'];
+    expect(evaluatePilot(standard).net).toBeCloseTo(evaluatePilot(standard).stats!.effect / 100 * 4000 * 2000 - 20000);
+    const incomplete = standard.pairs.map((pair, index) => index ? pair : ({ ...pair, treatment: { ...pair.treatment, inspected: 49 } }));
+    expect(evaluatePilot({ ...standard, pairs: incomplete }).decision).toBe('RETEST');
+    expect(evaluatePilot({ ...standard, pairs: standard.pairs.slice(0, 90) }).decision).toBe('RETEST');
+    for (const field of ['records', 'severity', 'safety'] as const) {
+      expect(evaluatePilot({ ...standard, [field]: 'pending' }).decision).toBe('RETEST');
+    }
+    expect(evaluatePilot({ ...standard, severity: 'fail' }).decision).toBe('STOP');
+    expect(evaluatePilot({ ...standard, finance: { ...standard.finance, eligibleUnits: 0 } }).decision).toBe('RETEST');
+  });
+
+  it('can distinguish good and total output within the same pairs', () => {
+    const result = evaluatePilot(outcomes['Throughput loss']);
+    expect(result.totalThroughput!.estimate).toBeLessThan(0.98);
+    expect(result.throughput!.estimate).toBeGreaterThan(0.98);
+    expect(result.decision).toBe('STOP');
+  });
+
 });

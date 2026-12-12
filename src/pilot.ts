@@ -28,13 +28,24 @@ export function powerPlan(design: PilotDesign) {
   return Number.isSafeInteger(total) ? { effect, perArm, total } : null;
 }
 
-export type Batch = { inspected: number; failures: number; scheduledMinutes: number };
+export type Batch = { produced: number; inspected: number; failures: number; scheduledMinutes: number };
 export type Pair = { control: Batch; treatment: Batch };
+export type Check = 'pass' | 'pending' | 'fail';
 export type PilotOutcome = {
   pairs: Pair[];
-  monthlyNet: number;
-  guardrailsPassed: boolean;
+  finance: { eligibleUnits: number; valuePerAvoided: number; monthlyCost: number };
+  safety: Check;
+  severity: Check;
+  records: Check;
 };
+export const minimumPairs = 91;
+
+function validBatch(batch: Batch) {
+  return Number.isSafeInteger(batch.produced) && batch.produced > 0
+    && Number.isSafeInteger(batch.inspected) && batch.inspected >= 0 && batch.inspected <= batch.produced
+    && Number.isSafeInteger(batch.failures) && batch.failures >= 0 && batch.failures <= batch.inspected
+    && Number.isFinite(batch.scheduledMinutes) && batch.scheduledMinutes > 0;
+}
 
 const t95 = [
   12.706, 4.303, 3.183, 2.777, 2.571, 2.447, 2.365, 2.307, 2.263, 2.229,
@@ -54,9 +65,7 @@ function pairedInterval(values: number[]) {
 
 function pairedSummary(pairs: Pair[]) {
   const size = pairs[0]?.control.inspected;
-  const validBatch = (batch: Batch) => batch.inspected === size && Number.isSafeInteger(batch.inspected)
-    && batch.inspected > 0 && Number.isSafeInteger(batch.failures) && batch.failures >= 0 && batch.failures <= batch.inspected;
-  if (!size || pairs.length < 2 || pairs.some(pair => !validBatch(pair.control) || !validBatch(pair.treatment))) return null;
+  if (!size || pairs.length < 2 || pairs.some(pair => pair.control.inspected !== size || pair.treatment.inspected !== size)) return null;
 
   const quality = pairedInterval(pairs.map(pair => (pair.control.failures - pair.treatment.failures) / size * 100));
   const control = pairs.reduce((sum, pair) => sum + pair.control.failures, 0) / (pairs.length * size) * 100;
@@ -66,10 +75,9 @@ function pairedSummary(pairs: Pair[]) {
 
 export const throughputFloor = 0.98;
 
-function pairedThroughput(pairs: Pair[]) {
-  const logRate = (batch: Batch) => Number.isFinite(batch.scheduledMinutes) && batch.scheduledMinutes > 0
-    ? Math.log(batch.inspected - batch.failures) - Math.log(batch.scheduledMinutes)
-    : Number.NaN;
+function pairedThroughput(pairs: Pair[], count: (batch: Batch) => number) {
+  if (pairs.length < 2) return null;
+  const logRate = (batch: Batch) => Math.log(count(batch)) - Math.log(batch.scheduledMinutes);
   const logRatios = pairs.map(pair => logRate(pair.treatment) - logRate(pair.control));
   if (logRatios.some(value => !Number.isFinite(value))) return null;
   const interval = pairedInterval(logRatios);
@@ -78,27 +86,55 @@ function pairedThroughput(pairs: Pair[]) {
 }
 
 export function evaluatePilot(outcome: PilotOutcome) {
-  const stats = pairedSummary(outcome.pairs);
-  const throughput = stats ? pairedThroughput(outcome.pairs) : null;
-  const result = (decision: 'SCALE' | 'RETEST' | 'STOP', reason: string) => ({ decision, reason, stats, throughput });
-  if (!outcome.guardrailsPassed) return result('STOP', 'A quality or safety guardrail failed.');
-  if (Number.isFinite(outcome.monthlyNet) && outcome.monthlyNet <= 0) return result('STOP', 'Estimated net value is zero or negative.');
+  const batches = outcome.pairs.flatMap(pair => [pair.control, pair.treatment]);
+  const valid = batches.length > 0 && batches.every(validBatch);
+  const completeCoverage = valid && batches.every(batch => batch.inspected === batch.produced);
+  const coverage = valid
+    ? batches.reduce((sum, batch) => sum + batch.inspected, 0) / batches.reduce((sum, batch) => sum + batch.produced, 0)
+    : null;
+  const stats = completeCoverage ? pairedSummary(outcome.pairs) : null;
+  const totalThroughput = valid ? pairedThroughput(outcome.pairs, batch => batch.produced) : null;
+  const throughput = completeCoverage ? pairedThroughput(outcome.pairs, batch => batch.inspected - batch.failures) : null;
+  const { eligibleUnits, valuePerAvoided, monthlyCost } = outcome.finance;
+  const validFinance = Number.isSafeInteger(eligibleUnits) && eligibleUnits > 0
+    && Number.isFinite(valuePerAvoided) && valuePerAvoided >= 0
+    && Number.isFinite(monthlyCost) && monthlyCost >= 0;
+  const gross = stats && validFinance ? stats.effect / 100 * eligibleUnits * valuePerAvoided : null;
+  const net = gross === null ? null : gross - monthlyCost;
+  const result = (decision: 'SCALE' | 'RETEST' | 'STOP', reason: string) => ({
+    decision, reason, stats, throughput, totalThroughput, coverage, gross,
+    net: net !== null && Number.isFinite(net) ? net : null,
+  });
+  if (outcome.safety === 'fail') return result('STOP', 'A safety breach requires immediate containment.');
+  if (outcome.severity === 'fail') return result('STOP', 'A critical defect or escape requires immediate containment.');
+  if (!valid) return result('RETEST', 'A batch has missing or invalid production, inspection, failure, or scheduled-minute records.');
+  if (outcome.records !== 'pass') return result('RETEST', 'Assignment and batch records must be reconciled.');
+  if (!completeCoverage) return result('RETEST', 'First-inspection coverage must be 100% in each batch for this illustrative protocol.');
   if (stats && stats.high < 0) return result('STOP', 'The confidence interval supports an increase in defects.');
+  if (totalThroughput && totalThroughput.estimate < throughputFloor - 1e-12) {
+    return result('STOP', 'The observed total-units-per-hour loss exceeds the 2% tolerance.');
+  }
   if (throughput && throughput.estimate < throughputFloor - 1e-12) {
     return result('STOP', 'The observed good-units-per-hour loss exceeds the 2% tolerance.');
   }
-  if (!stats) return result('RETEST', 'This analysis requires complete pairs with equal inspected batch sizes.');
-  if (!throughput || !Number.isFinite(outcome.monthlyNet)) {
-    return result('RETEST', 'Valid paired throughput and net value measurements are required.');
+  if (!stats || outcome.pairs.length < minimumPairs) {
+    return result('RETEST', 'The illustrative protocol requires at least 91 complete pairs with equal inspected batch sizes.');
+  }
+  if (!throughput || !totalThroughput || net === null || !Number.isFinite(net)) {
+    return result('RETEST', 'Valid paired throughput and financial assumptions are required.');
+  }
+  if (outcome.safety !== 'pass' || outcome.severity !== 'pass') {
+    return result('RETEST', 'Safety and critical-defect reviews both require confirmation.');
   }
   if (stats.effect < 2 || stats.low <= 0) {
     return result('RETEST', 'The improvement falls short of 2 percentage points or the interval includes no benefit.');
   }
+  if (net <= 0) return result('STOP', 'Estimated net value is zero or negative.');
   // Log transformation and exponentiation can perturb exact equality by a few ulps.
-  if (throughput.low <= throughputFloor + 1e-12) {
-    return result('RETEST', 'The throughput lower confidence bound must exceed 0.98, even when the estimate appears acceptable.');
+  if (totalThroughput.low <= throughputFloor + 1e-12 || throughput.low <= throughputFloor + 1e-12) {
+    return result('RETEST', 'The throughput lower confidence bound must exceed 0.98 for both total and good output.');
   }
-  return result('SCALE', 'Defect improvement, both confidence bounds, positive net value and guardrails meet the proposed thresholds.');
+  return result('SCALE', 'Quality, both throughput bounds, positive net value and evidence checks meet the illustrative protocol.');
 }
 
 function illustrativePairs(meanReduction: number, throughputRatio: number, logSpread: number): Pair[] {
@@ -107,24 +143,27 @@ function illustrativePairs(meanReduction: number, throughputRatio: number, logSp
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2 ** 32;
   };
-  return Array.from({ length: 91 }, (_, index) => {
+  return Array.from({ length: minimumPairs }, (_, index) => {
     const control = 2 + Math.floor(sample() * 4);
     const reduction = meanReduction + Math.floor(sample() * 5) - 2;
     const treatment = Math.max(0, control - reduction);
     const ratio = throughputRatio * Math.exp(logSpread * (index % 7 - 3) / 3);
     const controlMinutes = 55 + index % 11;
-    // Construct synthetic scheduled exposures at the fixture's specified throughput ratios.
-    const treatmentMinutes = controlMinutes * (50 - treatment) / ((50 - control) * ratio);
+    // Build synthetic scheduled exposure for the chosen total-output ratio.
+    const treatmentMinutes = controlMinutes / ratio;
     return {
-      control: { inspected: 50, failures: control, scheduledMinutes: controlMinutes },
-      treatment: { inspected: 50, failures: treatment, scheduledMinutes: treatmentMinutes },
+      control: { produced: 50, inspected: 50, failures: control, scheduledMinutes: controlMinutes },
+      treatment: { produced: 50, inspected: 50, failures: treatment, scheduledMinutes: treatmentMinutes },
     };
   });
 }
 
+const checks = { safety: 'pass', severity: 'pass', records: 'pass' } as const;
+const finance = { eligibleUnits: 4000, valuePerAvoided: 2000, monthlyCost: 20000 };
+
 export const outcomes = {
-  'Balanced improvement': { pairs: illustrativePairs(2, 0.994, 0.025), monthlyNet: 84000, guardrailsPassed: true },
-  'Uncertain effect': { pairs: illustrativePairs(0, 0.998, 0.025), monthlyNet: 18000, guardrailsPassed: true },
-  'Throughput uncertain': { pairs: illustrativePairs(2, 0.99, 0.1), monthlyNet: 84000, guardrailsPassed: true },
-  'Throughput loss': { pairs: illustrativePairs(2, 0.958, 0.025), monthlyNet: 40000, guardrailsPassed: true },
+  'Balanced improvement': { ...checks, finance, pairs: illustrativePairs(2, 0.994, 0.025) },
+  'Uncertain effect': { ...checks, finance, pairs: illustrativePairs(0, 1.01, 0.025) },
+  'Throughput uncertain': { ...checks, finance, pairs: illustrativePairs(2, 0.99, 0.1) },
+  'Throughput loss': { ...checks, finance, pairs: illustrativePairs(2, 0.958, 0.025) },
 } satisfies Record<string, PilotOutcome>;

@@ -145,13 +145,24 @@ try {
   await click('nav a', 'Pilot');
   await has('9,100');
   await has('SCALE');
+  await click('summary', 'Edit illustrative batches, checks and costs');
+  await evaluate(`(() => {
+    const control = document.querySelector('.pilot-editor fieldset');
+    const inspected = [...control.querySelectorAll('label')].find(label => label.textContent === 'First inspections').querySelector('input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(inspected, '49');
+    inspected.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`);
+  await has('First-inspection coverage must be 100%');
+  await click('button', 'Restore preset values');
+  await has('SCALE');
+  await click('summary', 'Edit illustrative batches, checks and costs');
   await click('button', 'Uncertain effect');
   await has('RETEST');
   await click('button', 'Throughput uncertain');
   await has('The throughput lower confidence bound must exceed 0.98');
   await click('button', 'Throughput loss');
   await has('STOP');
-  await has('The observed good-units-per-hour loss exceeds');
+  await has('The observed total-units-per-hour loss exceeds');
   await capture('05-pilot-throughput-stop');
   await evaluate("document.querySelector('nav a[href=\"#rollout\"]').focus()");
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });

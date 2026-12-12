@@ -14,3 +14,10 @@ Keep the React, TypeScript, Vite and Recharts workspace and dependency-free loop
 4. **P1 · Optional explainable ML evaluation · complete.** After P0 passes, evaluate a deterministic synthetic-only logistic model against a simple rule on a time-ordered holdout. Keep any experiment separate from pilot and recommendation evidence. Defer production modeling, authenticated hosting, real CSV ingestion and production SPC until actual data and operational requirements are available.
 
 Freeze by **16 December 2026**, rehearse **17 December**, and present **18 December**. Track evidence in [implementation status](IMPLEMENTATION_STATUS.md) and design choices in [decisions](DECISIONS.md).
+
+## Competitive enhancement
+
+1. **P0 · Pilot evidence.** Edit each matched batch and the financial and guardrail assumptions. Require complete paired records, full first-inspection coverage, documented safety and severity passes, positive net value, and lower 95% bounds above 0.98 for both throughput measures. Test that either throughput endpoint and every missing check can block SCALE.
+2. **P1 · Explainable ML.** Reuse the seeded fit and rule. Verify browser predictions against the benchmark, show additive log-odds contributions, and keep the workspace outside approval and the six-step core.
+3. **P1 · Executive handoff and polish.** Export a self-contained decision snapshot from the current pilot, review every screen at presentation and mobile widths, and regenerate and verify the offline bundle. Prefer readable HTML export to adding a PDF renderer.
+4. **P1 · CI.** Automate clean installation, tests, build and browser smoke on GitHub. Keep release publication manual. The 16 December freeze protects the working presentation from infrastructure changes.

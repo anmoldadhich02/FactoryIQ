@@ -32,3 +32,11 @@ Verified on 12 December 2026 on Apple M2 with 8 GiB RAM. The refreshed productio
 The synthetic throughput-uncertain fixture estimates a ratio of 0.9900 with lower bound 0.9763 and returns RETEST. The throughput-loss fixture estimates 0.9580 and returns STOP. These are fixture computations, not factory measurements.
 
 The presenter rehearsal is still upcoming on 17 December. The final deck’s staged local submission copy was checked. Its upload status was outside the available evidence. Factory rollout, actual benefits and production model validation depend on real records and approved trial results.
+
+## Competitive-stage intake
+
+The GitHub and local heads matched at `a0e35c2`. All 13 baseline tests passed and the committed offline ZIP passed archive validation. The highest-impact gap was that outcome fixtures were read-only, the UI combined safety and severity, and only known-good output was gated. Synthetic ML ran only as a CLI, and there was no decision export or CI. Work proceeds from the existing implementation.
+
+### Pilot evidence milestone
+
+Fifteen tests passed at the milestone, along with the production build and the full loopback Chrome flow. A browser edit that reduces a batch from 50 to 49 first inspections changes SCALE to RETEST. The pilot now displays separate total and known-good paired throughput ratios, explicit evidence checks, and net value computed from editable cohort assumptions.

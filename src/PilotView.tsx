@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { defaultDesign, evaluatePilot, outcomes, powerPlan, type PilotDesign } from './pilot';
+import { defaultDesign, evaluatePilot, outcomes, powerPlan, type PilotDesign, type PilotOutcome } from './pilot';
+import { PilotInputs } from './PilotInputs';
 import { Choices, Metric, Note, NumberInput, Tag, number, percent, rupees } from './ui';
 
 const outcomeNames = ['Balanced improvement', 'Uncertain effect', 'Throughput uncertain', 'Throughput loss'] as const;
@@ -14,8 +15,9 @@ export function Pilot() {
   const [design, setDesign] = useState<PilotDesign>(defaultDesign);
   const [outcomeName, setOutcomeName] = useState<typeof outcomeNames[number]>(outcomeNames[0]);
   const plan = powerPlan(design);
-  const outcome = outcomes[outcomeName];
-  const { decision, reason, stats, throughput } = evaluatePilot(outcome);
+  const [edited, setEdited] = useState<PilotOutcome | null>(null);
+  const outcome = edited ?? outcomes[outcomeName];
+  const { decision, reason, stats, throughput, totalThroughput, coverage, net, gross } = evaluatePilot(outcome);
   const tone = { SCALE: 'green', RETEST: 'amber', STOP: 'red' } as const;
   return <>
     <section className="panel">
@@ -37,19 +39,30 @@ export function Pilot() {
       <details><summary>Power calculation and limitations</summary><p>The two-proportion normal approximation is multiplied by 1 + (batch size − 1) × ICC, then rounded up to whole batches per arm. Before launch, verify the eligible cohort baseline, pair feasibility, batch sizes and ICC. Size the matched quality and throughput endpoints separately, take the larger requirement, and allow for loss of pairs.</p></details>
     </section>
     <section className="panel">
-      <div className="panel-head"><div><h2>Evaluate illustrative outcomes</h2><p>Each fixture uses 91 complete pairs of 50-unit batches. Planner edits apply to sizing only.</p></div><Tag tone="amber">Simulated pilot</Tag></div>
-      <Choices values={outcomeNames} current={outcomeName} onChange={setOutcomeName} label="Illustrative pilot outcome" />
+      <div className="panel-head"><div><h2>Evaluate illustrative outcomes</h2><p>Each preset starts with 91 matched pairs. Sizing assumptions and illustrative outcome edits are separate.</p></div><Tag tone="amber">Simulated pilot</Tag></div>
+      <Choices values={outcomeNames} current={outcomeName} onChange={value => { setOutcomeName(value); setEdited(null); }} label="Illustrative pilot outcome" />
       <div aria-live="polite">
         <div className="decision"><Tag tone={tone[decision]}>{decision}</Tag><strong>{reason}</strong></div>
-        {stats && <div className="metrics compact">
-          <Metric title="Control → treatment" value={percent(stats.control, 2) + ' → ' + percent(stats.treatment, 2)} detail={number(stats.unitsPerArm) + ' inspected per arm'} />
-          <Metric title="Paired improvement" value={stats.effect.toFixed(2) + ' pp'} detail={'95% CI ' + stats.low.toFixed(2) + ' to ' + stats.high.toFixed(2) + ' pp'} />
-          <Metric title="Good output ratio · trial / control" value={throughput ? throughput.estimate.toFixed(4) + '×' : '—'}
-            detail={throughput ? '95% CI ' + throughput.low.toFixed(4) + '–' + throughput.high.toFixed(4) + ' · lower > 0.98 required' : 'Valid scheduled minutes and positive good output required'} />
-          <Metric title="Monthly net value" value={rupees(outcome.monthlyNet)} detail="Illustrative financial input" />
-        </div>}
+        <div className="metrics compact">
+          <Metric title="Paired defect improvement" value={stats ? stats.effect.toFixed(2) + ' pp' : '—'}
+            detail={stats ? percent(stats.control, 2) + ' → ' + percent(stats.treatment, 2) + ' · 95% CI ' + stats.low.toFixed(2) + ' to ' + stats.high.toFixed(2) + ' pp' : 'Equal-size batches with full coverage required'} />
+          {([
+            ['Total output · trial / control', totalThroughput],
+            ['Good output · trial / control', throughput],
+          ] as const).map(([title, ratio]) => <Metric key={title} title={title} value={ratio ? ratio.estimate.toFixed(4) + '×' : '—'}
+            detail={ratio ? '95% CI ' + ratio.low.toFixed(4) + '–' + ratio.high.toFixed(4) + ' · lower > 0.98' : 'Valid paired counts and scheduled time required'} />)}
+          <Metric title="Projected monthly net" value={rupees(net)} detail={gross === null ? 'Complete outcomes and inputs required' : rupees(gross) + ' gross · eligible cohort only'} />
+        </div>
+        <dl className="facts pilot-checks">
+          <div><dt>First-inspection coverage</dt><dd>{percent(coverage === null ? null : coverage * 100, 2)} <small>100% per batch required</small></dd></div>
+          <div><dt>Assignment and batch records</dt><dd>{outcome.records}</dd></div>
+          <div><dt>Safety</dt><dd>{outcome.safety}</dd></div>
+          <div><dt>Critical defects and escapes</dt><dd>{outcome.severity}</dd></div>
+        </dl>
       </div>
-      <details><summary>Decision rules and monitoring</summary><p>SCALE requires an improvement of at least 2 percentage points with the paired 95% interval above zero, a throughput-ratio lower 95% confidence bound strictly above 0.98, positive net value, and passing quality and safety checks. STOP on harm, a throughput or guardrail breach, or nonpositive net value. RETEST when evidence is inconclusive or incomplete. Quality uses within-pair rate differences. Throughput uses paired log ratios of good units per scheduled hour, including setup and delays. Exponentiating the mean and its two-sided 95% interval returns the geometric mean ratio and bounds. Monitor inspection coverage, failure severity, downtime, setup time and checklist adherence. Factory owners must approve the thresholds before a real trial.</p></details>
+      <PilotInputs key={outcomeName} outcome={outcome} onChange={setEdited} />
+      {edited && <button className="secondary pilot-reset" onClick={() => setEdited(null)}>Restore preset values</button>}
+      <details><summary>Decision rules and monitoring</summary><p>SCALE requires at least 91 complete equal-size pairs, 100% first-inspection coverage in each batch, a reduction of at least 2 points with a paired 95% interval above zero, positive projected net value and documented checks. Both paired 95% throughput lower bounds must exceed 0.98. Total counts all produced units. Good counts first-inspection passes. Both divide by scheduled time including setup and delays. We back-transform a paired log-ratio interval. Monthly value applies the defect point estimate to illustrative eligible volume and subtracts incremental cost. Factory owners must validate thresholds, coverage and sample requirements before launch.</p></details>
       <a href="#rollout" className="text-link">See the rollout plan <ArrowRight size={16} /></a>
     </section>
   </>;

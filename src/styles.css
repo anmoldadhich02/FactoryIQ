@@ -171,3 +171,17 @@ button:disabled { cursor: default; opacity: .62; }
   .guide { flex-wrap: wrap; gap: 9px; }
   .topbar { flex-wrap: wrap; }
 }
+
+.field select { min-height: 36px; width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #172f46; font: inherit; }
+.pilot-checks { margin: 14px 0; }
+.pilot-checks dd { text-transform: capitalize; }
+.pilot-editor { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.pair-picker { max-width: 240px; margin: 10px 0; }
+.pilot-editor fieldset { margin: 0; }
+.pilot-reset { margin-top: 8px; }
+
+.model-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.model-inputs .mix-slider { flex: 1 1 220px; min-width: 0; margin: 0; }
+.check-field { display: flex; align-items: center; gap: 6px; color: #253c55; font-weight: 650; font-size: 13px; }
+.check-field input { accent-color: var(--blue); height: 17px; width: 17px; }
+.risk-up { color: #7e430d; font-weight: 650; }
