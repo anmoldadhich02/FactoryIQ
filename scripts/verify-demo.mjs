@@ -19,19 +19,25 @@ const server = spawn(process.execPath, ['scripts/serve.mjs'], { env: { ...proces
 const chrome = spawn(chromePath, [
   '--headless=new', '--no-first-run', '--disable-background-networking', '--no-default-browser-check',
   '--disable-extensions', '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+  ...(process.platform === 'linux' ? ['--disable-dev-shm-usage', '--disable-gpu'] : []),
   '--user-data-dir=' + profile, 'about:blank',
-], { stdio: 'ignore' });
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+let chromeOutput = '';
+chrome.stderr.on('data', chunk => { chromeOutput = (chromeOutput + chunk).slice(-4000); });
 let processError;
+chrome.on('exit', (code, signal) => {
+  processError = new Error('Chrome exited before verification (' + (signal ?? code) + '). ' + chromeOutput);
+});
 for (const child of [server, chrome]) child.on('error', error => { processError = error; });
 let socket;
 
-async function until(test, label) {
-  for (let attempt = 0; attempt < 100; attempt++) {
+async function until(test, label, attempts = 100) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     if (processError) throw processError;
     if (await test()) return;
     await pause(100);
   }
-  throw new Error('Timed out waiting for ' + label);
+  throw new Error('Timed out waiting for ' + label + (label === 'Chrome' ? '. ' + chromeOutput : ''));
 }
 
 try {
@@ -44,7 +50,7 @@ try {
       target = tabs.find(tab => tab.type === 'page');
       return Boolean(target);
     } catch { return false; }
-  }, 'Chrome');
+  }, 'Chrome', 300);
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((done, reject) => {
     socket.addEventListener('open', done, { once: true });
