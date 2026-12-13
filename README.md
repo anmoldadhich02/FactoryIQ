@@ -25,6 +25,7 @@ The browser check uses local Google Chrome on macOS. Set `FACTORYIQ_CHROME` for 
 
 ## Presentation materials
 
+- [FactoryIQ explained, with a one-page website walkthrough (PDF)](output/pdf/FactoryIQ-explained.pdf)
 - [Demo plan and invitation details](DEMO_PLAN.md)
 - [Reviewer practice questions](REVIEWER_QA.md)
 - [Verified business calculations](CASE_STUDY_ANALYSIS.md)
